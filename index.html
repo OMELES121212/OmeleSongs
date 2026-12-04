@@ -718,7 +718,8 @@
   function getPlayingPlaylist() { return getAllLists().find(p => p.id === playingPlaylistId) || getCurrentPlaylist(); }
   function ownsList(pl) { return !!(window.ME && pl && pl.userId === window.ME.uid); }
   function playExtra(song) {
-    audio.src = song.url; miniTitle.textContent = song.title; miniArtist.textContent = song.artist;
+    if (song.url.startsWith('fs:') && !fsCache[song.url]) { fsSrc(song.url).then(() => playExtra(song)); return; }
+    audio.src = fsCache[song.url] || song.url; miniTitle.textContent = song.title; miniArtist.textContent = song.artist;
     audio.play().then(() => { isPlaying = true; playIcon.innerHTML = svgPause; renderMainView(); if (queuePanel.classList.contains('active')) renderQueue(); }).catch(e => console.warn(e));
   }
 
@@ -957,7 +958,13 @@
     const pl = getPlayingPlaylist();
     if (!pl || index < 0 || index >= pl.songs.length) return;
     currentSongIndex = index;
-    audio.src = pl.songs[index].url;
+    const u0 = pl.songs[index].url;
+    if (u0.startsWith('fs:') && !fsCache[u0]) {
+      miniTitle.textContent = 'Cargando…'; miniArtist.textContent = pl.songs[index].title;
+      fsSrc(u0).then(() => { if (currentSongIndex === index) playSongFromIndex(index); }).catch(() => { miniTitle.textContent = 'Error al cargar'; });
+      return;
+    }
+    audio.src = fsCache[u0] || u0;
     miniTitle.textContent = pl.songs[index].title;
     miniArtist.textContent = pl.songs[index].artist;
     playSong();
@@ -1126,7 +1133,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, updateDoc, doc, query, where, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, updateDoc, doc, query, where, orderBy, limit, onSnapshot, Bytes } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
 const app = initializeApp({
@@ -1282,15 +1289,37 @@ async function publishGlobal(s) {
   }
   return false;
 }
+const fsCache = (window.fsCache = {});
+let storageOk = true; storage.maxUploadRetryTime = 15000; storage.maxOperationRetryTime = 15000;
+async function uploadChunks(f) {
+  const id = `${ME.uid}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, buf = new Uint8Array(await f.arrayBuffer()), SZ = 900 * 1024, n = Math.ceil(buf.length / SZ);
+  for (let i = 0; i < n; i++) await setDoc(doc(db, 'song_chunks', `${id}_${i}`), { b: Bytes.fromUint8Array(buf.slice(i * SZ, (i + 1) * SZ)) });
+  return `fs:${id}:${n}`;
+}
+async function loadFs(url) {
+  if (fsCache[url]) return fsCache[url];
+  const [, id, n] = url.split(':'), cnt = Math.min(Number(n) || 0, 40);
+  const parts = await Promise.all(Array.from({ length: cnt }, (_, i) => getDoc(doc(db, 'song_chunks', `${id}_${i}`))));
+  return (fsCache[url] = URL.createObjectURL(new Blob(parts.map(p => p.data().b.toUint8Array()), { type: 'audio/mpeg' })));
+}
+window.fsSrc = loadFs;
 async function importOne(f) {
-  if (f.size > 30 * 1024 * 1024) throw new Error('supera 30 MB');
   const base = f.name.replace(/\.[^/.]+$/, ''), m = base.match(/^(.+?)\s*[-–]\s*(.+)$/);
   const song = { title: m ? m[2].trim() : base, artist: m ? m[1].trim() : 'Artista desconocido', album: 'Archivo local' };
-  const r = ref(storage, `songs/${ME.uid}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${f.name.replace(/[^\w.\-]/g, '_')}`);
-  const task = uploadBytesResumable(r, f, { contentType: f.type || 'audio/mpeg' });
-  await new Promise((ok, ko) => task.on('state_changed', null, ko, ok));
-  song.url = await getDownloadURL(r);
-  const d = await getDur(song.url); song.duration = d ? formatTime(d) : '0:00'; song.durationRaw = d;
+  const local = URL.createObjectURL(f), d = await getDur(local); URL.revokeObjectURL(local);
+  song.duration = d ? formatTime(d) : '0:00'; song.durationRaw = d;
+  if (storageOk && f.size <= 30 * 1024 * 1024) {
+    try {
+      const r = ref(storage, `songs/${ME.uid}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${f.name.replace(/[^\w.\-]/g, '_')}`);
+      const task = uploadBytesResumable(r, f, { contentType: f.type || 'audio/mpeg' });
+      await new Promise((ok, ko) => task.on('state_changed', null, ko, ok));
+      song.url = await getDownloadURL(r);
+    } catch (err) { console.warn('Storage falló:', err); storageOk = false; toast('Storage no disponible: guardando en la base de datos…'); }
+  }
+  if (!song.url) {
+    if (f.size > 15 * 1024 * 1024) throw new Error('supera 15 MB');
+    song.url = await uploadChunks(f);
+  }
   song.pub = await publishGlobal(song);
   return song;
 }
@@ -1342,7 +1371,7 @@ async function syncMine() {
     for (const pl of playlists) {
       let dirty = false;
       for (const s of pl.songs) {
-        if (s.pub || !s.url.includes(mark)) continue;
+        if (s.pub || !(s.url.includes(mark) || s.url.startsWith('fs:' + ME.uid))) continue;
         if (!have.has(s.url)) { if (!(await publishGlobal(s))) continue; have.add(s.url); n++; }
         s.pub = true; dirty = true;
       }
