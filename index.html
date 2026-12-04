@@ -368,6 +368,9 @@
   .pl-card .cv img{width:100%;height:100%;object-fit:cover}
   .pick-item{padding:10px;border-radius:6px;cursor:pointer}.pick-item:hover{background:#2a2a2a}
   textarea.bio{background:#2a2a2a;border:1px solid #3a3a3a;color:#fff;padding:12px;border-radius:6px;resize:vertical;font-family:inherit;outline:none}
+  .msg{max-width:80%;padding:8px 12px;border-radius:14px;font-size:.9rem;word-break:break-word;background:#2a2a2a;align-self:flex-start}
+  .msg.me{background:#3b82f6;align-self:flex-end}
+  .msg small{display:block;font-size:.65rem;opacity:.6;margin-top:2px}
 </style>
 </head>
 <body>
@@ -473,6 +476,8 @@
       <div class="view-actions">
         <button class="big-play-btn" onclick="playSong()">▶</button>
         <button class="action-icon" id="shuffleBtnHeader" onclick="toggleShuffle()">🔀</button>
+        <button class="action-icon" id="pinBtn" onclick="togglePin()" title="Anclar / desanclar lista">📌</button>
+        <button class="action-icon" id="delBtn" onclick="deleteList()" title="Eliminar lista">🗑️</button>
       </div>
 
       <div class="song-table-header">
@@ -507,27 +512,10 @@
 
       <div class="settings-group">
         <h3>📂 Importar música local</h3>
-        <p>Añade archivos .mp3 desde tu dispositivo directamente a la lista actual.</p>
+        <p>Puedes elegir varios archivos a la vez. Se suben a la nube y aparecen en Explorar para todos los usuarios.</p>
         <button class="btn-primary" onclick="document.getElementById('fileInput').click()">Seleccionar archivos .mp3</button>
       </div>
 
-      <div class="settings-group">
-        <h3>🔗 Añadir canción por enlace</h3>
-        <p>Pega un enlace directo (Google Drive, Dropbox, etc.) a un archivo de audio.</p>
-        <div class="form-row">
-          <label>Título de la canción *</label>
-          <input type="text" id="manualTitle" placeholder="Ej. Mi canción favorita">
-        </div>
-        <div class="form-row">
-          <label>Artista</label>
-          <input type="text" id="manualArtist" placeholder="Ej. Artista Desconocido">
-        </div>
-        <div class="form-row">
-          <label>Enlace de audio (URL directa al .mp3)</label>
-          <input type="url" id="manualUrl" placeholder="https://ejemplo.com/cancion.mp3">
-        </div>
-        <button class="btn-primary" onclick="addManualSong()">Añadir a la lista actual</button>
-      </div>
     </div>
   
     <div class="settings-view" id="exploreView">
@@ -633,6 +621,14 @@
 </div>
 
 <div class="modal-overlay" id="pickOverlay"><div class="modal"><h2>Añadir a lista</h2><div id="pickList" style="max-height:300px;overflow:auto"></div><div class="modal-actions"><button class="cancel" onclick="closePick()">Cancelar</button></div></div></div>
+<div class="queue-panel" id="chatPanel">
+  <div class="queue-header"><h3 id="chatTitle">Chat</h3><button class="queue-close" onclick="closeChat()">✕</button></div>
+  <div class="queue-content" id="chatMsgs" style="gap:8px"></div>
+  <div style="display:flex;gap:8px;padding:12px;border-top:1px solid #2a2a2a">
+    <input type="text" id="chatInput" maxlength="1000" placeholder="Escribe un mensaje..." style="flex:1;background:#2a2a2a;border:1px solid #3a3a3a;color:#fff;padding:10px 14px;border-radius:20px;outline:none">
+    <button class="mini-btn blue" onclick="sendChat()">Enviar</button>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <audio id="audioPlayer"></audio>
@@ -745,7 +741,7 @@
         <div class="pl-cover">${coverHtml}</div>
         <div class="pl-info">
           <div class="pl-title">
-            ${p.type === 'Liked' ? '<span class="liked-icon">📌</span>' : ''}${escapeHtml(p.name)}
+            ${(p.type === 'Liked' || p.pinned) ? '<span class="liked-icon">📌</span>' : ''}${escapeHtml(p.name)}
           </div>
           <div class="pl-subtitle">Lista • ${escapeHtml(window.ME ? ME.name : '')}</div>
         </div>
@@ -767,6 +763,7 @@
     viewTitle.textContent = pl.name;
     document.getElementById('viewOwner').textContent = pl.ownerName || (window.ME ? ME.name : '');
     document.querySelector('.edit-cover-btn').style.display = ownsList(pl) ? '' : 'none';
+    { const canEdit = ownsList(pl) && pl.type !== 'Liked'; const pb = document.getElementById('pinBtn'), dl = document.getElementById('delBtn'); pb.style.display = dl.style.display = canEdit ? '' : 'none'; pb.style.opacity = pl.pinned ? 1 : 0.5; }
     
     // Cálculos de duración aproximada
     let totalSeconds = 0;
@@ -1129,7 +1126,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, updateDoc, doc, query, where, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, updateDoc, doc, query, where, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
 
 const app = initializeApp({
@@ -1150,7 +1147,7 @@ const okImg = s => (typeof s === 'string' && /^data:image\/(jpeg|png|webp);base6
 const cleanSong = s => ({
   title: String(s.title || 'Sin título').slice(0, 200), artist: String(s.artist || 'Artista desconocido').slice(0, 120),
   album: String(s.album || '').slice(0, 120), url: String(s.url || ''),
-  duration: /^\d+:\d{2}$/.test(s.duration) ? s.duration : '0:00', durationRaw: Number(s.durationRaw) || 0
+  duration: /^\d+:\d{2}$/.test(s.duration) ? s.duration : '0:00', durationRaw: Number(s.durationRaw) || 0, pub: !!s.pub
 });
 const pub = u => ({ name: String(u.name || 'Usuario').slice(0, 30), username: String(u.username || '').slice(0, 20), bio: String(u.bio || '').slice(0, 160), photo: okImg(u.photo) });
 const avHtml = (p, n) => okImg(p) ? `<img src="${p}" alt="">` : `<span>${esc((n || '?')[0].toUpperCase())}</span>`;
@@ -1203,7 +1200,7 @@ onAuthStateChanged(auth, async u => {
     const base = s.exists() ? s.data() : { username: u.email.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 20), name: u.email.split('@')[0], bio: '', photo: '', createdAt: Date.now() };
     if (!s.exists()) await setDoc(doc(db, 'users', u.uid), base);
     window.ME = { uid: u.uid, ...pub(base), photo: okImg(base.photo) };
-    paintMe(); await loadMine(); showView('main'); refreshBadge();
+    paintMe(); await loadMine(); showView('main'); loadFriends();
     $('authScreen').style.display = 'none';
   } catch (e) { toast('Error al cargar tu cuenta: ' + e.message); }
 });
@@ -1213,6 +1210,7 @@ function resetApp() {
   currentSongIndex = -1; playingPlaylistId = null; currentPlaylistId = null; playlists = []; friendPlaylists = []; userQueue.length = 0;
   miniTitle.textContent = 'Sin reproducción'; miniArtist.textContent = '-'; resetProgress();
   songListEl.innerHTML = ''; window.ME = null; paintMe(); renderSidebar();
+  watchUnsubs.forEach(u => u()); watchUnsubs = []; unread = {}; friends = []; incoming = []; outgoing = []; closeChat();
 }
 function paintMe() {
   $('profileNameDisplay').textContent = ME ? ME.name : '';
@@ -1222,14 +1220,15 @@ function paintMe() {
 }
 
 // ===== LISTAS =====
-const mkList = (id, d) => ({ id, name: String(d.name || 'Lista').slice(0, 60), type: d.type === 'Liked' ? 'Liked' : 'Playlist', userId: d.userId, cover: okImg(d.cover), createdAt: d.createdAt || 0, songs: (d.songs || []).map(cleanSong), ownerName: ME && d.userId === ME.uid ? ME.name : undefined });
+const mkList = (id, d) => ({ id, name: String(d.name || 'Lista').slice(0, 60), type: d.type === 'Liked' ? 'Liked' : 'Playlist', userId: d.userId, cover: okImg(d.cover), createdAt: d.createdAt || 0, pinned: !!d.pinned, songs: (d.songs || []).map(cleanSong), ownerName: ME && d.userId === ME.uid ? ME.name : undefined });
+const sortLists = l => l.sort((a, b) => ((a.type === 'Liked' || a.pinned) ? 0 : 1) - ((b.type === 'Liked' || b.pinned) ? 0 : 1) || a.createdAt - b.createdAt);
 async function loadMine() {
   const s = await getDocs(query(collection(db, 'playlists'), where('userId', '==', ME.uid)));
   const list = s.docs.map(d => mkList(d.id, d.data()));
   const mk = async d => { const r = await addDoc(collection(db, 'playlists'), d); list.push(mkList(r.id, d)); };
   if (!list.some(p => p.type === 'Liked')) await mk({ name: 'Canciones que te gustan', type: 'Liked', userId: ME.uid, songs: [], cover: null, createdAt: 0 });
   if (!list.some(p => p.type !== 'Liked')) await mk({ name: 'Mi biblioteca', type: 'Playlist', userId: ME.uid, songs: [], cover: null, createdAt: Date.now() });
-  list.sort((a, b) => a.createdAt - b.createdAt);
+  sortLists(list);
   playlists = list; friendPlaylists = [];
   currentPlaylistId = (list.find(p => p.type !== 'Liked') || list[0]).id;
   renderSidebar(); renderMainView();
@@ -1237,7 +1236,7 @@ async function loadMine() {
 window.savePlaylist = async pl => {
   if (!ownsList(pl)) return;
   try {
-    await updateDoc(doc(db, 'playlists', pl.id), { name: pl.name, cover: pl.cover || null, songs: pl.songs.filter(s => !s.url.startsWith('blob:')).map(s => ({ title: s.title, artist: s.artist, album: s.album || '', url: s.url, duration: s.duration || '0:00', durationRaw: s.durationRaw || 0 })) });
+    await updateDoc(doc(db, 'playlists', pl.id), { name: pl.name, cover: pl.cover || null, pinned: !!pl.pinned, songs: pl.songs.filter(s => !s.url.startsWith('blob:')).map(s => ({ title: s.title, artist: s.artist, album: s.album || '', url: s.url, duration: s.duration || '0:00', durationRaw: s.durationRaw || 0, pub: !!s.pub })) });
   } catch (e) { toast('No se pudo guardar: ' + e.message); }
 };
 $('confirmBtn').addEventListener('click', async () => {
@@ -1249,7 +1248,7 @@ $('confirmBtn').addEventListener('click', async () => {
   } catch (e) { toast(e.message); }
 });
 const putList = pl => { friendPlaylists = friendPlaylists.filter(p => p.id !== pl.id).concat(pl); };
-const targetList = () => { const c = getCurrentPlaylist(); return c && ownsList(c) ? c : playlists.find(p => p.type !== 'Liked'); };
+const targetList = () => { const c = getCurrentPlaylist(); return c && ownsList(c) ? c : (playlists.find(p => p.type !== 'Liked') || playlists[0]); };
 
 // ===== NAVEGACIÓN =====
 const VIEWS = ['settings', 'explore', 'friends', 'profile'];
@@ -1275,37 +1274,46 @@ function addSongTo(pl, s) {
   if (pl.songs.some(x => x.url === s.url)) { toast('Ya está en «' + pl.name + '»'); return; }
   pl.songs.push(cleanSong(s)); savePlaylist(pl); if (pl.id === currentPlaylistId) renderMainView(); toast('Añadida a «' + pl.name + '»');
 }
-async function finishAdd(pl, song) {
-  const d = await getDur(song.url); song.duration = d ? formatTime(d) : '0:00'; song.durationRaw = d;
-  pl.songs.push(cleanSong(song)); renderMainView(); savePlaylist(pl);
-  if (!song.url.startsWith('blob:')) {
-    try { await addDoc(collection(db, 'global_songs'), { title: song.title, artist: song.artist, url: song.url, duration: song.duration, durationRaw: song.durationRaw, addedBy: ME.uid, addedByName: ME.name, createdAt: Date.now() }); }
-    catch (e) { toast('No se pudo publicar en Explorar: ' + e.message); }
+const AUDIO_RE = /\.(mp3|m4a|wav|ogg|flac)$/i;
+async function publishGlobal(s) {
+  for (let i = 0; i < 3; i++) {
+    try { await addDoc(collection(db, 'global_songs'), { title: s.title, artist: s.artist, url: s.url, duration: s.duration || '0:00', durationRaw: s.durationRaw || 0, addedBy: ME.uid, addedByName: ME.name, createdAt: Date.now() }); return true; }
+    catch (e) { await new Promise(r => setTimeout(r, 800 * (i + 1))); }
   }
-  toast('Añadida: ' + song.title);
+  return false;
+}
+async function importOne(f) {
+  if (f.size > 30 * 1024 * 1024) throw new Error('supera 30 MB');
+  const base = f.name.replace(/\.[^/.]+$/, ''), m = base.match(/^(.+?)\s*[-–]\s*(.+)$/);
+  const song = { title: m ? m[2].trim() : base, artist: m ? m[1].trim() : 'Artista desconocido', album: 'Archivo local' };
+  const r = ref(storage, `songs/${ME.uid}/${Date.now()}_${Math.random().toString(36).slice(2, 6)}_${f.name.replace(/[^\w.\-]/g, '_')}`);
+  const task = uploadBytesResumable(r, f, { contentType: f.type || 'audio/mpeg' });
+  await new Promise((ok, ko) => task.on('state_changed', null, ko, ok));
+  song.url = await getDownloadURL(r);
+  const d = await getDur(song.url); song.duration = d ? formatTime(d) : '0:00'; song.durationRaw = d;
+  song.pub = await publishGlobal(song);
+  return song;
 }
 $('fileInput').addEventListener('change', async e => {
-  const files = [...e.target.files]; e.target.value = ''; const pl = targetList();
-  for (const f of files) {
-    if (!f.type.startsWith('audio/') && !/\.(mp3|m4a|wav|ogg|flac)$/i.test(f.name)) continue;
-    if (f.size > 30 * 1024 * 1024) { toast(f.name + ' supera los 30 MB'); continue; }
-    const base = f.name.replace(/\.[^/.]+$/, ''), m = base.match(/^(.+?)\s*[-–]\s*(.+)$/);
-    const song = { title: m ? m[2].trim() : base, artist: m ? m[1].trim() : 'Artista desconocido', album: 'Archivo local' };
-    try {
-      const r = ref(storage, `songs/${ME.uid}/${Date.now()}_${f.name.replace(/[^\w.\-]/g, '_')}`);
-      const task = uploadBytesResumable(r, f, { contentType: f.type || 'audio/mpeg' });
-      await new Promise((ok, ko) => task.on('state_changed', s => toast(`Subiendo ${song.title}… ${Math.round(100 * s.bytesTransferred / s.totalBytes)}%`), ko, ok));
-      song.url = await getDownloadURL(r);
-    } catch (err) { song.url = URL.createObjectURL(f); toast('No se pudo subir a la nube, solo sonará en esta sesión (' + (err.code || err.message) + ')'); }
-    await finishAdd(pl, song);
-  }
+  const files = [...e.target.files].filter(f => f.type.startsWith('audio/') || AUDIO_RE.test(f.name)); e.target.value = '';
+  if (!files.length) { toast('No has elegido archivos de audio'); return; }
+  const pl = targetList(), res = new Array(files.length), errs = []; let next = 0, done = 0;
+  const worker = async () => {
+    while (next < files.length) {
+      const i = next++;
+      try { res[i] = await importOne(files[i]); } catch (err) { errs.push(`${files[i].name}: ${err.code || err.message}`); }
+      done++; toast(`Importando ${done}/${files.length}…`);
+    }
+  };
+  toast(`Importando 0/${files.length}…`);
+  await Promise.all([worker(), worker(), worker()]);
+  const ok = res.filter(Boolean); ok.forEach(s => pl.songs.push(cleanSong(s)));
+  if (ok.length) { renderMainView(); await savePlaylist(pl); }
+  const sinPub = ok.filter(s => !s.pub).length;
+  toast(`✅ ${ok.length} importadas` + (errs.length ? ` · ❌ ${errs.length} fallaron (${errs[0]})` : '') + (sinPub ? ` · ${sinPub} se publicarán en Explorar al abrirlo` : ''));
+  if (errs.length) console.warn('Importación fallida:', errs);
+  if ($('exploreView').classList.contains('active')) loadExplore();
 });
-window.addManualSong = async () => {
-  const title = $('manualTitle').value.trim(), artist = $('manualArtist').value.trim() || 'Artista desconocido', url = fixUrl($('manualUrl').value.trim());
-  if (!title || !/^https?:\/\//i.test(url)) { toast('Pon un título y un enlace http(s) válido'); return; }
-  ['manualTitle', 'manualArtist', 'manualUrl'].forEach(i => $(i).value = '');
-  await finishAdd(targetList(), { title, artist, album: 'Enlace externo', url }); showView('main');
-};
 window.contextAction = a => {
   contextMenu.classList.remove('active');
   const pl = getCurrentPlaylist(), s = pl && pl.songs[contextTargetIndex]; if (!s) return;
@@ -1321,10 +1329,27 @@ window.contextAction = a => {
 let globalSongs = [], exploreShown = [];
 async function loadExplore() {
   try {
-    const s = await getDocs(query(collection(db, 'global_songs'), orderBy('createdAt', 'desc'), limit(300)));
-    globalSongs = s.docs.map(d => ({ ...cleanSong(d.data()), id: d.id, by: String(d.data().addedByName || '?').slice(0, 30), byId: d.data().addedBy }));
+    const s = await getDocs(collection(db, 'global_songs'));
+    globalSongs = s.docs.map(d => ({ ...cleanSong(d.data()), id: d.id, by: String(d.data().addedByName || '?').slice(0, 30), byId: d.data().addedBy, createdAt: Number(d.data().createdAt) || 0 })).sort((a, b) => b.createdAt - a.createdAt);
   } catch (e) { toast(e.message); }
-  renderExplore();
+  renderExplore(); syncMine();
+}
+let syncing = false;
+async function syncMine() {
+  if (syncing || !ME) return; syncing = true; let n = 0;
+  try {
+    const have = new Set(globalSongs.map(s => s.url)), mark = '/o/songs%2F' + ME.uid;
+    for (const pl of playlists) {
+      let dirty = false;
+      for (const s of pl.songs) {
+        if (s.pub || !s.url.includes(mark)) continue;
+        if (!have.has(s.url)) { if (!(await publishGlobal(s))) continue; have.add(s.url); n++; }
+        s.pub = true; dirty = true;
+      }
+      if (dirty) savePlaylist(pl);
+    }
+  } finally { syncing = false; }
+  if (n) { toast(`Se publicaron ${n} canciones tuyas que faltaban en Explorar`); loadExplore(); }
 }
 function renderExplore() {
   const q = $('exploreSearch').value.toLowerCase();
@@ -1356,13 +1381,13 @@ async function loadFriends() {
     incoming = b.docs.map(d => ({ id: d.id, ...d.data() })); outgoing = c.docs.map(d => ({ id: d.id, ...d.data() }));
     friends = await Promise.all(a.docs.map(async d => { const o = d.data().members.find(x => x !== ME.uid); const u = await getDoc(doc(db, 'users', o)); return { fid: d.id, uid: o, ...pub(u.data() || {}) }; }));
   } catch (e) { toast(e.message); }
-  renderFriends(); badge(incoming.length);
+  renderFriends(); updBadge(); watchChats();
 }
 const person = (p, btns) => `<div class="person"><div class="av" data-u="${esc(p.uid)}" onclick="showProfile(this.dataset.u)">${avHtml(p.photo, p.name)}</div><div class="pi" data-u="${esc(p.uid)}" onclick="showProfile(this.dataset.u)"><div style="font-weight:600">${esc(p.name)}</div><div style="font-size:.8rem;color:#b3b3b3">@${esc(p.username)}</div></div>${btns}</div>`;
 const idBtn = (cls, fn, id, txt) => `<button class="mini-btn ${cls}" data-id="${esc(id)}" onclick="${fn}(this.dataset.id)">${txt}</button>`;
 function renderFriends() {
   $('reqList').innerHTML = incoming.length ? incoming.map(r => person({ uid: r.from, name: String(r.fromName || '').slice(0, 30), username: String(r.fromUsername || '').slice(0, 20) }, idBtn('blue', 'acceptReq', r.id, 'Aceptar') + idBtn('', 'rejectReq', r.id, 'Rechazar'))).join('') : '<p style="color:#b3b3b3">No tienes solicitudes pendientes.</p>';
-  $('friendList').innerHTML = friends.length ? friends.map(f => person(f, idBtn('red', 'removeFriend', f.fid, 'Eliminar'))).join('') : '<p style="color:#b3b3b3">Todavía no tienes amigos. Busca a alguien arriba.</p>';
+  $('friendList').innerHTML = friends.length ? friends.map(f => person(f, idBtn('blue', 'openChat', f.uid, (unread[chatId(f.uid)] ? '🔴 ' : '') + '💬 Chat') + idBtn('red', 'removeFriend', f.fid, 'Eliminar'))).join('') : '<p style="color:#b3b3b3">Todavía no tienes amigos. Busca a alguien arriba.</p>';
 }
 $('friendSearch').oninput = async e => {
   const q = e.target.value.trim().toLowerCase(), box = $('friendResults');
@@ -1390,6 +1415,64 @@ window.acceptReq = async id => {
 window.rejectReq = async id => { try { await deleteDoc(doc(db, 'friendRequests', id)); await loadFriends(); } catch (e) { toast(e.message); } };
 window.removeFriend = async id => { if (!confirm('¿Eliminar a este amigo?')) return; try { await deleteDoc(doc(db, 'friendships', id)); await loadFriends(); } catch (e) { toast(e.message); } };
 
+// ===== ANCLAR / ELIMINAR LISTAS =====
+window.togglePin = async () => {
+  const pl = getCurrentPlaylist(); if (!ownsList(pl) || pl.type === 'Liked') return;
+  pl.pinned = !pl.pinned; sortLists(playlists); renderSidebar(); renderMainView();
+  try { await updateDoc(doc(db, 'playlists', pl.id), { pinned: pl.pinned }); toast(pl.pinned ? 'Lista anclada' : 'Lista desanclada'); } catch (e) { toast(e.message); }
+};
+window.deleteList = async () => {
+  const pl = getCurrentPlaylist(); if (!ownsList(pl) || pl.type === 'Liked') return;
+  if (!confirm(`¿Eliminar «${pl.name}»? Las canciones importadas seguirán en Explorar.`)) return;
+  try { await deleteDoc(doc(db, 'playlists', pl.id)); } catch (e) { toast(e.message); return; }
+  if (playingPlaylistId === pl.id) {
+    audio.pause(); audio.removeAttribute('src'); isPlaying = false; playIcon.innerHTML = svgPlay; currentSongIndex = -1; playingPlaylistId = null;
+    miniTitle.textContent = 'Sin reproducción'; miniArtist.textContent = '-'; resetProgress();
+  }
+  playlists = playlists.filter(p => p.id !== pl.id);
+  currentPlaylistId = (playlists.find(p => p.type !== 'Liked') || playlists[0]).id;
+  renderSidebar(); renderMainView(); toast('Lista eliminada');
+};
+
+// ===== CHAT =====
+const chatId = u => [ME.uid, u].sort().join('_');
+const seenGet = c => { try { return Number(localStorage.getItem('chatSeen_' + c)) || 0; } catch { return 0; } };
+const seenSet = c => { try { localStorage.setItem('chatSeen_' + c, Date.now()); } catch {} };
+let chatUnsub = null, chatWith = null, watchUnsubs = [], unread = {};
+const updBadge = () => badge(incoming.length + Object.values(unread).filter(Boolean).length);
+function watchChats() {
+  watchUnsubs.forEach(u => u()); watchUnsubs = [];
+  friends.forEach(f => {
+    const cid = chatId(f.uid);
+    watchUnsubs.push(onSnapshot(query(collection(db, 'chats', cid, 'messages'), orderBy('createdAt', 'desc'), limit(1)), snap => {
+      const m = snap.docs[0] && snap.docs[0].data(), open = chatWith && chatWith.uid === f.uid;
+      const isU = !!m && m.from !== ME.uid && Number(m.createdAt) > seenGet(cid) && !open;
+      if (isU && !unread[cid]) toast('💬 Nuevo mensaje de ' + f.name);
+      unread[cid] = isU; updBadge();
+      if ($('friendsView').classList.contains('active')) renderFriends();
+    }, () => {}));
+  });
+}
+window.openChat = uid => {
+  const f = friends.find(x => x.uid === uid); if (!f) return;
+  chatWith = f; const cid = chatId(uid);
+  queuePanel.classList.remove('active'); $('chatTitle').textContent = '💬 ' + f.name; $('chatMsgs').innerHTML = '';
+  $('chatPanel').classList.add('active'); if (chatUnsub) chatUnsub();
+  chatUnsub = onSnapshot(query(collection(db, 'chats', cid, 'messages'), orderBy('createdAt', 'desc'), limit(100)), snap => {
+    const ms = snap.docs.map(d => d.data()).reverse(), box = $('chatMsgs');
+    box.innerHTML = ms.length ? ms.map(m => `<div class="msg ${m.from === ME.uid ? 'me' : ''}">${esc(String(m.text || '').slice(0, 1000))}<small>${new Date(Number(m.createdAt) || 0).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small></div>`).join('') : '<div style="color:#b3b3b3;text-align:center;margin-top:20px">Aún no hay mensajes. ¡Saluda!</div>';
+    box.scrollTop = box.scrollHeight; seenSet(cid); unread[cid] = false; updBadge();
+    if ($('friendsView').classList.contains('active')) renderFriends();
+  }, err => toast(err.message));
+  $('chatInput').focus();
+};
+window.closeChat = () => { $('chatPanel').classList.remove('active'); if (chatUnsub) chatUnsub(); chatUnsub = null; chatWith = null; };
+window.sendChat = async () => {
+  const text = $('chatInput').value.trim(); if (!text || !chatWith) return; $('chatInput').value = '';
+  try { await addDoc(collection(db, 'chats', chatId(chatWith.uid), 'messages'), { from: ME.uid, text, createdAt: Date.now() }); } catch (e) { toast('No se pudo enviar: ' + e.message); }
+};
+$('chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
+
 // ===== PERFILES =====
 let viewedLists = [];
 window.showProfile = async uid => {
@@ -1399,7 +1482,7 @@ window.showProfile = async uid => {
     const p = { uid, ...pub(u.data() || {}) };
     viewedLists = s.docs.map(d => mkList(d.id, d.data())).sort((a, b) => a.createdAt - b.createdAt).map(l => ({ ...l, ownerName: p.name }));
     const btn = uid === ME.uid ? `<button class="btn-primary" onclick="showView('settings')">Editar perfil</button>`
-      : friends.some(f => f.uid === uid) ? '<span style="color:#1db954">Amigos ✓</span>'
+      : friends.some(f => f.uid === uid) ? `<span style="color:#1db954">Amigos ✓</span> <button class="btn-primary" data-id="${esc(uid)}" onclick="openChat(this.dataset.id)">💬 Chat</button>`
       : outgoing.some(r => r.to === uid) ? '<span style="color:#b3b3b3">Solicitud enviada</span>'
       : `<button class="btn-primary" data-u="${esc(uid)}" onclick="sendReq(this.dataset.u).then(()=>showProfile(this.dataset.u))">Añadir amigo</button>`;
     v.innerHTML = `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><div class="big-av">${avHtml(p.photo, p.name)}</div><div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:.8rem;font-weight:700">PERFIL</div><h1 style="font-size:3rem;line-height:1.1">${esc(p.name)}</h1><div style="color:#b3b3b3">@${esc(p.username)}</div><p style="max-width:500px">${esc(p.bio)}</p>${btn}</div></div><h3 style="margin-top:16px">Listas</h3><div class="pl-cards">${viewedLists.map((l, i) => `<div class="pl-card" onclick="openViewed(${i})"><div class="cv">${l.cover ? `<img src="${l.cover}" alt="">` : l.type === 'Liked' ? '❤️' : '📁'}</div><div style="font-weight:600">${esc(l.name)}</div><div style="font-size:.8rem;color:#b3b3b3">${l.songs.length} canciones</div></div>`).join('')}</div>`;
