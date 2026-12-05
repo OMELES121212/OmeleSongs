@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Omelesongs</title>
 <script>
 (function () {
@@ -14,6 +14,7 @@
     if (e.target.closest('#profileBtn')) c.classList.toggle('open');
     else if (!e.target.closest('.profile-menu') || e.target.closest('.menu-item')) c.classList.remove('open');
   });
+  document.addEventListener('DOMContentLoaded', function () { var n = document.querySelector('.nav-tabs'); if (n) document.body.appendChild(n); });
 })();
 </script>
 <style>
@@ -409,19 +410,21 @@
   html:is([data-layout=tablet],[data-layout=mobile]) .profile-container.open .profile-menu{opacity:1;visibility:visible;transform:translateY(0)}
 
   /* MÓVIL */
-  html[data-layout=mobile] body{height:100vh;height:100dvh;padding-bottom:56px;max-width:560px;margin:0 auto}
+  html[data-layout=mobile]{--nav-h:66px}
+  html[data-layout=mobile] body{height:100vh;height:100dvh;max-width:560px;margin:0 auto}
   html[data-layout=mobile] .app-container{height:auto;min-height:0;padding:0;gap:0}
   html[data-layout=mobile] .main-content{border-radius:0;min-height:0}
   html[data-layout=mobile] .top-header{padding:10px 14px}
-  html[data-layout=mobile] .sb-backdrop.show{display:block;position:fixed;top:0;left:0;right:0;bottom:56px;background:rgba(0,0,0,.6);z-index:590}
-  html[data-layout=mobile] .sidebar{position:fixed;top:0;bottom:56px;left:max(0px,calc((100vw - 560px)/2));width:min(86vw,340px);border-radius:0 12px 12px 0;z-index:600;transform:translateX(-105%);transition:transform .25s;overflow:hidden}
+  html[data-layout=mobile] .sb-backdrop.show{display:block;position:fixed;top:0;left:0;right:0;bottom:var(--nav-h);background:rgba(0,0,0,.6);z-index:590}
+  html[data-layout=mobile] .sidebar{position:fixed;top:0;bottom:var(--nav-h);left:max(0px,calc((100vw - 560px)/2));width:min(86vw,340px);border-radius:0 12px 12px 0;z-index:600;transform:translateX(-105%);transition:transform .25s;overflow:hidden}
   html[data-layout=mobile] .sidebar.open{transform:none}
-  html[data-layout=mobile] .nav-tabs{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;height:56px;border-radius:0;background:#121212;border-top:1px solid #2a2a2a;padding:0;gap:0;z-index:150}
-  html[data-layout=mobile] .nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 0;border-radius:0;font-size:.68rem;background:transparent}
+  html[data-layout=mobile] .nav-tabs{position:static;flex-shrink:0;width:100%;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));margin:0;border-radius:0;background:#121212;border-top:1px solid #2a2a2a;padding:0 0 env(safe-area-inset-bottom,0px);gap:0;z-index:150}
+  html[data-layout=mobile] .nav-tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 0;border-radius:0;font-size:.78rem;font-weight:600;line-height:1.1;color:#9a9a9a;background:transparent;white-space:nowrap}
   html[data-layout=mobile] .nav-tab.only-mobile{display:flex}
-  html[data-layout=mobile] .nav-tab::before{display:block;font-size:1.15rem;line-height:1.2;content:attr(data-ic)}
-  html[data-layout=mobile] .nav-tab.active{background:transparent;color:#3b82f6}
-  html[data-layout=mobile] .badge{position:absolute;margin:-26px 0 0 22px}
+  html[data-layout=mobile] .nav-tab::before{display:block;font-size:1.7rem;line-height:1.1;content:attr(data-ic);filter:grayscale(1);opacity:.7}
+  html[data-layout=mobile] .nav-tab.active{background:transparent;color:#3b82f6;box-shadow:inset 0 3px 0 #3b82f6}
+  html[data-layout=mobile] .nav-tab.active::before{filter:none;opacity:1}
+  html[data-layout=mobile] .badge{position:absolute;top:6px;left:calc(50% + 10px);margin:0}
   html[data-layout=mobile] .view-header{flex-direction:column;align-items:flex-start;gap:12px;padding:64px 16px 16px}
   html[data-layout=mobile] .view-header .cover-container{width:130px;height:130px}
   html[data-layout=mobile] .view-header .info h1{font-size:2rem}
@@ -439,18 +442,25 @@
   html[data-layout=mobile] .mini-btn{margin-left:0}
   html[data-layout=mobile] #profileView h1{font-size:2rem!important}
   html[data-layout=mobile] .big-av{width:100px;height:100px}
-  html[data-layout=mobile] .player-bar{height:auto;flex-wrap:wrap;padding:8px 12px;gap:4px 10px}
-  html[data-layout=mobile] .now-playing-bar{order:1;flex:1;width:auto;min-width:0;gap:10px}
-  html[data-layout=mobile] .now-playing-bar .mini-cover{width:44px;height:44px;flex-shrink:0}
+  html[data-layout=mobile] .player-bar{height:auto;flex-wrap:wrap;padding:8px 10px;gap:4px 6px}
+  html[data-layout=mobile] .now-playing-bar{order:1;flex:1;width:auto;min-width:0;gap:8px}
+  html[data-layout=mobile] .track-info{min-width:0}
+  html[data-layout=mobile] .track-name,html[data-layout=mobile] .track-artist{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-layout=mobile] .now-playing-bar .mini-cover{width:40px;height:40px;flex-shrink:0}
   html[data-layout=mobile] .player-controls-center{display:contents}
-  html[data-layout=mobile] .buttons-row{order:2;gap:14px}
-  html[data-layout=mobile] #shuffleBtn,html[data-layout=mobile] #repeatBtn{display:none}
-  html[data-layout=mobile] .player-controls-right{order:3;width:auto}
+  html[data-layout=mobile] .buttons-row{order:2;gap:0;flex-shrink:0;align-items:center}
+  html[data-layout=mobile] .buttons-row .btn-icon{padding:8px 5px}
+  html[data-layout=mobile] .buttons-row .btn-icon svg{width:21px;height:21px}
+  html[data-layout=mobile] .buttons-row .play-btn{margin:0 4px}
+  html[data-layout=mobile] #queueBtn{padding:8px 4px}
+  html[data-layout=mobile] #queueBtn svg{width:22px;height:22px}
+  @media (max-width:359px){html[data-layout=mobile] .now-playing-bar .mini-cover{display:none}}
+  html[data-layout=mobile] .player-controls-right{order:3;width:auto;flex-shrink:0}
   html[data-layout=mobile] .player-controls-right>:not(#queueBtn){display:none}
   html[data-layout=mobile] .progress-row{order:4;flex:0 0 100%;width:100%}
-  html[data-layout=mobile] .queue-panel{top:0;left:0;right:0;bottom:56px;width:auto;max-width:560px;margin:0 auto;border-radius:0;transform:translateY(105%)}
+  html[data-layout=mobile] .queue-panel{top:0;left:0;right:0;bottom:var(--nav-h);width:auto;max-width:560px;margin:0 auto;border-radius:0;transform:translateY(105%)}
   html[data-layout=mobile] .queue-panel.active{transform:none}
-  html[data-layout=mobile] .toast{bottom:150px}
+  html[data-layout=mobile] .toast{bottom:190px}
 </style>
 </head>
 <body>
