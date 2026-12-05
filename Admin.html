@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Omelesongs · Administración</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:#000;color:#fff;min-height:100vh}
+  button,input{font-family:inherit}
+  .hide{display:none!important}
+  .gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+  .box{background:#121212;border:1px solid #2a2a2a;border-radius:12px;padding:32px;width:100%;max-width:400px;display:flex;flex-direction:column;gap:12px}
+  .box h1{font-size:1.4rem;font-weight:800}
+  .box p{color:#b3b3b3;font-size:.9rem}
+  input[type=text],input[type=email],input[type=password]{background:#2a2a2a;border:1px solid #3a3a3a;color:#fff;padding:12px;border-radius:6px;outline:none;width:100%;font-size:.95rem}
+  input:focus{border-color:#3b82f6}
+  .btn{background:#3b82f6;color:#fff;border:none;padding:11px 18px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.9rem;text-decoration:none;display:inline-block;text-align:center}
+  .btn.ghost{background:transparent;border:1px solid #3a3a3a}
+  .btn.danger{background:#7f1d1d}
+  .btn.sm{padding:6px 12px;font-size:.8rem}
+  .btn:disabled{opacity:.4;cursor:default}
+  .lnk{color:#b3b3b3;font-size:.85rem;text-align:center}
+  .err{color:#f87171;font-size:.85rem;min-height:1.1em}
+  .top{display:flex;align-items:center;gap:12px;padding:12px 24px;border-bottom:1px solid #1a1a1a;position:sticky;top:0;background:#000;z-index:10;flex-wrap:wrap}
+  .brand{font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+  .brand small{color:#3b82f6;font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px}
+  .lg{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#000}
+  .lg img,.lg svg,.logo-prev img,.logo-prev svg,.av img{width:100%;height:100%;object-fit:cover}
+  .tabs{display:flex;gap:4px;background:#121212;padding:4px;border-radius:24px;margin-left:auto}
+  .tab{padding:8px 18px;border-radius:20px;cursor:pointer;color:#b3b3b3;font-size:.85rem;font-weight:600;border:none;background:transparent}
+  .tab.active{background:#fff;color:#000}
+  main{padding:24px;max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+  section{display:flex;flex-direction:column;gap:14px}
+  .card{background:#121212;border:1px solid #2a2a2a;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}
+  .card h2{font-size:1.05rem;color:#3b82f6}
+  .card p,.muted{color:#b3b3b3;font-size:.88rem}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:#181818;border:1px solid #222}
+  .grow{flex:1;min-width:0}
+  .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .s{font-size:.8rem;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pill{font-size:.62rem;text-transform:uppercase;letter-spacing:.5px;border:1px solid #3a3a3a;border-radius:10px;padding:2px 8px;color:#b3b3b3;white-space:nowrap}
+  .av{width:36px;height:36px;border-radius:50%;background:#333;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700}
+  .logo-prev{width:120px;height:120px;border-radius:50%;background:#000;border:1px solid #2a2a2a;overflow:hidden}
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#282828;border:1px solid #3e3e3e;padding:12px 20px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="gate" id="gateLogin">
+  <div class="box">
+    <h1>Administración</h1>
+    <p>Inicia sesión con tu cuenta de Omelesongs.</p>
+    <input type="email" id="lEmail" placeholder="Correo electrónico">
+    <input type="password" id="lPass" placeholder="Contraseña">
+    <div class="err" id="lErr"></div>
+    <button class="btn" id="lBtn">Continuar</button>
+    <a class="lnk" href="index.html">Volver al inicio</a>
+  </div>
+</div>
+
+<div class="gate hide" id="gateKey">
+  <div class="box">
+    <h1>Zona de administración</h1>
+    <p>Introduce la key para acceder.</p>
+    <input type="password" id="kIn" placeholder="Key de administrador" autocomplete="off">
+    <div class="err" id="kErr"></div>
+    <button class="btn" id="kBtn">Acceder</button>
+    <button class="btn ghost" id="kOut">Usar otra cuenta</button>
+    <a class="lnk" href="index.html">Cancelar</a>
+  </div>
+</div>
+
+<div class="hide" id="panel">
+  <div class="top">
+    <div class="brand"><div class="lg" id="brandLg"></div>omelesongs <small>admin</small></div>
+    <div class="tabs">
+      <button class="tab active" data-t="logo">Logo</button>
+      <button class="tab" data-t="users">Usuarios</button>
+      <button class="tab" data-t="songs">Canciones</button>
+    </div>
+    <a class="btn ghost sm" href="index.html">Inicio</a>
+    <button class="btn ghost sm" id="outBtn">Cerrar sesión</button>
+  </div>
+  <main>
+    <section id="s-logo">
+      <div class="card">
+        <h2>Logo de la web</h2>
+        <p>Se muestra en la pantalla de inicio, en la barra lateral de la app y como icono de la pestaña. Cambia para todos los usuarios.</p>
+        <div class="logo-prev" id="logoPrev"></div>
+        <div class="bar">
+          <input type="file" id="logoFile" accept="image/*" class="hide">
+          <button class="btn ghost" onclick="document.getElementById('logoFile').click()">Elegir imagen</button>
+          <button class="btn" id="logoSave" disabled>Guardar logo</button>
+          <button class="btn ghost" id="logoReset">Restaurar el original</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="s-users" class="hide">
+      <div id="usersListView">
+        <div class="card">
+          <h2>Usuarios <span class="muted" id="userCount"></span></h2>
+          <input type="text" id="userSearch" placeholder="Buscar por nombre o usuario...">
+          <div id="userList" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
+      <div id="userDetailView" class="hide"></div>
+    </section>
+
+    <section id="s-songs" class="hide">
+      <div class="card">
+        <h2>Canciones de la base de datos <span class="muted" id="songCount"></span></h2>
+        <p>Eliminar una canción la quita de Explorar, de las listas de todos los usuarios y borra su archivo guardado.</p>
+        <input type="text" id="songSearch" placeholder="Buscar por título, artista o usuario...">
+        <div id="songList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getFirestore, collection, getDocs, getDoc, setDoc, deleteDoc, updateDoc, doc, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+  const app = initializeApp({ apiKey: "AIzaSyA-5HVRRsmjdWozaAIFNICImav0mxw6iwE", authDomain: "omelesongs.firebaseapp.com", projectId: "omelesongs", storageBucket: "omelesongs.firebasestorage.app", messagingSenderId: "445242431171", appId: "1:445242431171:web:ea6fe6ae9015ca78c5b476" });
+  const auth = getAuth(app), db = getFirestore(app);
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const okImg = s => (typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s)) ? s : null;
+  const DEFAULT_LOGO = '<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="40" stroke="#1877F2" stroke-width="16" stroke-dasharray="180 100" stroke-linecap="round" transform="rotate(-45 50 50)"/><path d="M50 20 C35 20 25 35 25 50 C25 65 35 80 50 80 C65 80 75 65 75 50 C75 35 65 20 50 20 Z" fill="#fff"/></svg>';
+  let tt; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3000); };
+  const show = id => ['gateLogin', 'gateKey', 'panel'].forEach(x => $(x).classList.toggle('hide', x !== id));
+  let U = null;
+
+  // ===== ACCESO + KEY =====
+  onAuthStateChanged(auth, u => { U = u; show(u ? 'gateKey' : 'gateLogin'); if (u) $('kIn').focus(); });
+  const errMsg = e => ({ 'auth/invalid-credential': 'Correo o contraseña incorrectos', 'auth/invalid-email': 'Correo no válido', 'auth/too-many-requests': 'Demasiados intentos, espera un momento' }[e.code] || e.message);
+  $('lBtn').onclick = async () => {
+    $('lErr').textContent = '';
+    try { await signInWithEmailAndPassword(auth, $('lEmail').value.trim(), $('lPass').value); } catch (e) { $('lErr').textContent = errMsg(e); }
+  };
+  $('lPass').addEventListener('keydown', e => { if (e.key === 'Enter') $('lBtn').click(); });
+  $('kIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('kBtn').click(); });
+  $('kOut').onclick = () => signOut(auth);
+  $('outBtn').onclick = () => signOut(auth);
+  // La key la valida Firestore (reglas del servidor): si es incorrecta, la escritura se rechaza.
+  $('kBtn').onclick = async () => {
+    const k = $('kIn').value.trim(); $('kErr').textContent = ''; if (!k || !U) return;
+    try { await setDoc(doc(db, 'admins', U.uid), { key: k }); $('kIn').value = ''; openPanel(); }
+    catch (e) { $('kErr').textContent = e.code === 'permission-denied' ? 'Key incorrecta' : e.message; $('kIn').value = ''; }
+  };
+  function openPanel() { show('panel'); loadLogo(); setTab('logo'); }
+
+  document.querySelectorAll('.tab').forEach(b => b.onclick = () => setTab(b.dataset.t));
+  function setTab(t) {
+    document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
+    ['logo', 'users', 'songs'].forEach(x => $('s-' + x).classList.toggle('hide', x !== t));
+    if (t === 'users') { $('usersListView').classList.remove('hide'); $('userDetailView').classList.add('hide'); loadUsers(); }
+    if (t === 'songs') loadSongs();
+  }
+
+  // ===== LOGO =====
+  let pendingLogo = null;
+  const paintLogo = l => { const h = l ? `<img src="${l}" alt="">` : DEFAULT_LOGO; $('logoPrev').innerHTML = h; $('brandLg').innerHTML = h; };
+  async function loadLogo() { try { const s = await getDoc(doc(db, 'config', 'site')); paintLogo(s.exists() ? okImg(s.data().logo) : null); } catch { paintLogo(null); } }
+  const toPng = (file, max) => new Promise((res, rej) => {
+    const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/png')); };
+    im.onerror = rej; im.src = u;
+  });
+  $('logoFile').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { pendingLogo = await toPng(f, 256); $('logoPrev').innerHTML = `<img src="${pendingLogo}" alt="">`; $('logoSave').disabled = false; } catch { toast('Imagen no válida'); }
+  };
+  $('logoSave').onclick = async () => {
+    if (!pendingLogo) return;
+    try { await setDoc(doc(db, 'config', 'site'), { logo: pendingLogo, updatedAt: Date.now() }); paintLogo(pendingLogo); pendingLogo = null; $('logoSave').disabled = true; toast('Logo actualizado para todos'); } catch (e) { toast('No se pudo guardar: ' + e.message); }
+  };
+  $('logoReset').onclick = async () => {
+    if (!confirm('¿Volver al logo original?')) return;
+    try { await deleteDoc(doc(db, 'config', 'site')); pendingLogo = null; $('logoSave').disabled = true; paintLogo(null); toast('Logo restaurado'); } catch (e) { toast(e.message); }
+  };
+
+  // ===== USUARIOS Y SUS LISTAS =====
+  let users = [], curLists = [];
+  async function loadUsers() {
+    try {
+      const s = await getDocs(collection(db, 'users'));
+      users = s.docs.map(d => ({ uid: d.id, name: String(d.data().name || '').slice(0, 30), username: String(d.data().username || '').slice(0, 20), photo: okImg(d.data().photo) })).sort((a, b) => a.username.localeCompare(b.username));
+    } catch (e) { toast(e.message); }
+    renderUsers();
+  }
+  const avatar = u => `<div class="av">${u.photo ? `<img src="${u.photo}" alt="">` : esc((u.name || u.username || '?')[0].toUpperCase())}</div>`;
+  function renderUsers() {
+    const q = $('userSearch').value.toLowerCase(), l = users.filter(u => (u.name + ' ' + u.username).toLowerCase().includes(q));
+    $('userCount').textContent = '(' + users.length + ')';
+    $('userList').innerHTML = l.map(u => `<div class="row">${avatar(u)}<div class="grow"><div class="t">${esc(u.name)}</div><div class="s">@${esc(u.username)}</div></div><button class="btn sm" data-u="${esc(u.uid)}" onclick="openUser(this.dataset.u)">Ver listas</button></div>`).join('') || '<p class="muted">Sin resultados.</p>';
+  }
+  $('userSearch').oninput = renderUsers;
+  window.openUser = async uid => {
+    const u = users.find(x => x.uid === uid); if (!u) return;
+    $('usersListView').classList.add('hide'); const v = $('userDetailView'); v.classList.remove('hide'); v.innerHTML = '<p class="muted">Cargando…</p>';
+    try {
+      const s = await getDocs(query(collection(db, 'playlists'), where('userId', '==', uid)));
+      curLists = s.docs.map(d => ({ id: d.id, name: String(d.data().name || 'Lista').slice(0, 60), type: d.data().type === 'Liked' ? 'Favoritas' : 'Lista', songs: Array.isArray(d.data().songs) ? d.data().songs : [], createdAt: d.data().createdAt || 0 })).sort((a, b) => a.createdAt - b.createdAt);
+    } catch (e) { toast(e.message); curLists = []; }
+    renderUser(u);
+  };
+  function renderUser(u) {
+    $('userDetailView').innerHTML = `<div class="bar"><button class="btn ghost sm" onclick="backUsers()">Volver</button><div class="row" style="flex:1">${avatar(u)}<div class="grow"><div class="t">${esc(u.name)}</div><div class="s">@${esc(u.username)}</div></div></div></div>` +
+      (curLists.map(p => `<div class="card"><div class="bar"><h2 style="flex:1">${esc(p.name)}</h2><span class="pill">${esc(p.type)}</span><span class="pill">${p.songs.length} canciones</span></div>` +
+        (p.songs.map((s, i) => `<div class="row"><div class="grow"><div class="t">${esc(s.title)}</div><div class="s">${esc(s.artist)}</div></div><button class="btn danger sm" data-p="${esc(p.id)}" data-i="${i}" onclick="rmFromList(this.dataset.p, Number(this.dataset.i))">Quitar</button></div>`).join('') || '<p class="muted">Lista vacía.</p>') + '</div>').join('') || '<p class="muted">Este usuario no tiene listas.</p>');
+    window._curUser = u;
+  }
+  window.backUsers = () => { $('userDetailView').classList.add('hide'); $('usersListView').classList.remove('hide'); };
+  window.rmFromList = async (pid, i) => {
+    const p = curLists.find(x => x.id === pid); if (!p || !p.songs[i]) return;
+    if (!confirm(`¿Quitar «${p.songs[i].title}» de la lista «${p.name}»?`)) return;
+    const songs = p.songs.filter((_, k) => k !== i);
+    try { await updateDoc(doc(db, 'playlists', pid), { songs }); p.songs = songs; renderUser(window._curUser); toast('Canción quitada de la lista'); } catch (e) { toast('No se pudo: ' + e.message); }
+  };
+
+  // ===== CANCIONES (BASE DE DATOS GLOBAL) =====
+  let gsongs = [];
+  const kind = u => u.startsWith('fs:') ? 'Base de datos' : u.includes('firebasestorage') ? 'Storage' : 'Enlace';
+  async function loadSongs() {
+    try {
+      const s = await getDocs(collection(db, 'global_songs'));
+      gsongs = s.docs.map(d => { const x = d.data(); return { id: d.id, title: String(x.title || '').slice(0, 200), artist: String(x.artist || '').slice(0, 120), url: String(x.url || ''), by: String(x.addedByName || '?').slice(0, 30), createdAt: Number(x.createdAt) || 0 }; }).sort((a, b) => b.createdAt - a.createdAt);
+    } catch (e) { toast(e.message); }
+    renderSongs();
+  }
+  function renderSongs() {
+    const q = $('songSearch').value.toLowerCase(), l = gsongs.filter(s => (s.title + ' ' + s.artist + ' ' + s.by).toLowerCase().includes(q));
+    $('songCount').textContent = '(' + gsongs.length + ')';
+    $('songList').innerHTML = l.slice(0, 300).map(s => `<div class="row"><div class="grow"><div class="t">${esc(s.title)}</div><div class="s">${esc(s.artist)} · subida por ${esc(s.by)}</div></div><span class="pill">${kind(s.url)}</span><button class="btn danger sm" data-id="${esc(s.id)}" onclick="delSong(this.dataset.id)">Eliminar</button></div>`).join('') + (l.length > 300 ? `<p class="muted">Mostrando 300 de ${l.length}. Usa el buscador para acotar.</p>` : '') || '<p class="muted">Sin resultados.</p>';
+  }
+  $('songSearch').oninput = renderSongs;
+  async function purge(song) {
+    const pls = await getDocs(collection(db, 'playlists'));
+    for (const d of pls.docs) { const ss = d.data().songs || [], nn = ss.filter(x => x.url !== song.url); if (nn.length !== ss.length) await updateDoc(d.ref, { songs: nn }); }
+    const dup = await getDocs(query(collection(db, 'global_songs'), where('url', '==', song.url)));
+    for (const d of dup.docs) await deleteDoc(d.ref);
+    if (song.url.startsWith('fs:')) { const [, id, n] = song.url.split(':'); for (let i = 0; i < Math.min(Number(n) || 0, 40); i++) await deleteDoc(doc(db, 'song_chunks', `${id}_${i}`)); }
+  }
+  window.delSong = async id => {
+    const s = gsongs.find(x => x.id === id); if (!s) return;
+    if (!confirm(`¿Eliminar «${s.title}» de Explorar y de las listas de todos los usuarios? No se puede deshacer.`)) return;
+    toast('Eliminando…');
+    try { await purge(s); gsongs = gsongs.filter(x => x.url !== s.url); renderSongs(); toast('Canción eliminada'); } catch (e) { toast('No se pudo eliminar: ' + e.message); }
+  };
+</script>
+</body>
+</html>
