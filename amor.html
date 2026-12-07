@@ -155,7 +155,7 @@
         </svg>
     </div>
  
-    <!-- PANTALLA 1: INICIO -->
+    <!-- PANTALLA 1: INICIO (SIN MÚSICA) -->
     <div id="intro-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-6 transition-all duration-1000 ease-in-out">
         <div class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-rose-600/20 rounded-full blur-3xl pointer-events-none"></div>
  
@@ -183,7 +183,7 @@
         </button>
  
         <p id="intro-status-hint" class="mt-6 text-xs sm:text-sm text-rose-200/60 tracking-wide text-center max-w-xs">
-            Sube el volumen y prepárate para viajar por nuestros recuerdos
+            Toca el corazón para entrar y activar la música
         </p>
         <p id="account-badge-intro" class="mt-2 text-[11px] text-rose-300/75 bg-white/5 border border-rose-500/25 rounded-full px-3 py-1">
             Cuenta privada: conectando...
@@ -299,7 +299,7 @@
                     <div id="admin-photo-preview" class="grid grid-cols-5 sm:grid-cols-6 gap-2 mt-3 max-h-40 overflow-y-auto pr-1"></div>
                 </div>
  
-                <!-- Sección Música SIN LÍMITE DE TAMAÑO -->
+                <!-- Sección Música SIN LÍMITE + REORDENAR -->
                 <div class="bg-black/40 border border-rose-500/25 rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-2">
                         <span class="font-semibold text-sm text-rose-100 flex items-center gap-2">
@@ -309,7 +309,7 @@
                             0 canciones
                         </span>
                     </div>
-                    <p class="text-xs text-rose-200/60 mb-3">Sube cualquier canción MP3/WAV/M4A sin límite de peso; se divide en fragmentos automáticamente.</p>
+                    <p class="text-xs text-rose-200/60 mb-3">Usa ↑ y ↓ para cambiar el orden de reproducción. Se guarda automáticamente.</p>
                     <div class="flex flex-wrap gap-2">
                         <label class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-rose-600 hover:from-purple-500 hover:to-rose-500 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition shadow">
                             + Importar Música
@@ -328,7 +328,7 @@
                             <div id="audio-progress-bar" class="h-full bg-gradient-to-r from-purple-500 to-rose-400 transition-all duration-150" style="width: 0%"></div>
                         </div>
                     </div>
-                    <ul id="admin-audio-list" class="mt-3 space-y-1.5 text-xs text-rose-100/85 max-h-32 overflow-y-auto pr-1"></ul>
+                    <ul id="admin-audio-list" class="mt-3 space-y-1.5 text-xs text-rose-100/85 max-h-44 overflow-y-auto pr-1"></ul>
                 </div>
  
                 <div class="bg-rose-500/10 border border-rose-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
@@ -377,7 +377,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import {
-            getFirestore, collection, addDoc, setDoc, deleteDoc, doc, query, where,
+            getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc, doc,
             onSnapshot, getDocs, writeBatch, serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -401,9 +401,7 @@
         let unsubPhotos = null;
         let unsubAudios = null;
 
-        let localPhotos = [];
         let remotePhotos = [];
-        let localAudios = [];
         let remoteAudios = [];
 
         let photosList = [];
@@ -421,107 +419,22 @@
         const adminAccountLabel = document.getElementById('admin-account-label');
         const accountIdInput = document.getElementById('account-id-input');
 
-        let idb = null;
-        function openIDB() {
-            return new Promise((resolve) => {
-                if (idb) return resolve(idb);
-                const req = indexedDB.open("OmeleSongsAmorLocalDB", 1);
-                req.onupgradeneeded = (ev) => {
-                    const d = ev.target.result;
-                    if (!d.objectStoreNames.contains("photos")) d.createObjectStore("photos", { keyPath: "id", autoIncrement: true });
-                    if (!d.objectStoreNames.contains("audios")) d.createObjectStore("audios", { keyPath: "id", autoIncrement: true });
-                };
-                req.onsuccess = (ev) => { idb = ev.target.result; resolve(idb); };
-                req.onerror = () => resolve(null);
-            });
-        }
-
-        async function idbAdd(storeName, obj) {
-            const d = await openIDB();
-            if (!d) return null;
-            return new Promise((resolve) => {
-                const tx = d.transaction([storeName], "readwrite");
-                const r = tx.objectStore(storeName).add(obj);
-                r.onsuccess = () => resolve(r.result);
-                r.onerror = () => resolve(null);
-            });
-        }
-
-        async function idbGetByOwner(storeName, ownerId) {
-            const d = await openIDB();
-            if (!d || !ownerId) return [];
-            return new Promise((resolve) => {
-                const tx = d.transaction([storeName], "readonly");
-                const r = tx.objectStore(storeName).getAll();
-                r.onsuccess = () => resolve((r.result || []).filter(x => x.ownerId === ownerId));
-                r.onerror = () => resolve([]);
-            });
-        }
-
-        async function idbDelete(storeName, id) {
-            const d = await openIDB();
-            if (!d) return;
-            return new Promise((resolve) => {
-                const tx = d.transaction([storeName], "readwrite");
-                const r = tx.objectStore(storeName).delete(id);
-                r.onsuccess = () => resolve();
-                r.onerror = () => resolve();
-            });
-        }
-
-        async function idbClearOwner(storeName, ownerId) {
-            const items = await idbGetByOwner(storeName, ownerId);
-            for (const it of items) await idbDelete(storeName, it.id);
-        }
-
-        async function refreshLocalCacheForAccount() {
-            if (!currentAccountId) return;
-            const pRows = await idbGetByOwner("photos", currentAccountId);
-            localPhotos = pRows.map(p => ({
-                id: "local_p_" + p.id,
-                localId: p.id,
-                name: p.name || "Recuerdo",
-                url: p.url || (p.blob ? URL.createObjectURL(p.blob) : ""),
-                thumbUrl: p.thumbUrl || p.url || (p.thumbBlob ? URL.createObjectURL(p.thumbBlob) : ""),
-                createdAt: p.createdAt || 0,
-                isLocal: true
-            })).filter(x => x.url);
-
-            const aRows = await idbGetByOwner("audios", currentAccountId);
-            localAudios = aRows.map(a => ({
-                id: "local_a_" + a.id,
-                localId: a.id,
-                name: a.name || "Canción",
-                url: a.blob ? URL.createObjectURL(a.blob) : (a.url || ""),
-                createdAt: a.createdAt || 0,
-                isLocal: true
-            })).filter(x => x.url);
-
-            mergeAndRenderMedia();
+        function compareAudiosByOrder(a, b) {
+            const orderA = typeof a.order === "number" ? a.order : Number.MAX_SAFE_INTEGER;
+            const orderB = typeof b.order === "number" ? b.order : Number.MAX_SAFE_INTEGER;
+            if (orderA !== orderB) return orderA - orderB;
+            return (a.createdAt || 0) - (b.createdAt || 0);
         }
 
         function mergeAndRenderMedia() {
-            const combinedPhotos = [...remotePhotos, ...localPhotos];
-            const uniquePhotosMap = new Map();
-            for (const p of combinedPhotos) {
-                const key = p.isRemote ? p.id : (p.name + "_" + p.createdAt);
-                if (!uniquePhotosMap.has(key)) uniquePhotosMap.set(key, p);
-            }
-            const allPhotos = Array.from(uniquePhotosMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-
+            const allPhotos = [...remotePhotos].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
             if (allPhotos.length > 0) {
                 photosList = allPhotos;
             } else {
                 loadDemoPhotosOnly();
             }
 
-            const combinedAudios = [...remoteAudios, ...localAudios];
-            const uniqueAudiosMap = new Map();
-            for (const a of combinedAudios) {
-                const key = a.isRemote ? a.id : (a.name + "_" + a.createdAt);
-                if (!uniqueAudiosMap.has(key)) uniqueAudiosMap.set(key, a);
-            }
-            audioList = Array.from(uniqueAudiosMap.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            audioList = [...remoteAudios].sort(compareAudiosByOrder);
             if (currentTrackIndex >= audioList.length) currentTrackIndex = 0;
 
             updateAdminUI();
@@ -593,7 +506,7 @@
             });
         }
 
-        async function saveAudioWithoutLimit(file, onChunkProgress) {
+        async function saveAudioWithoutLimit(file, nextOrder, onChunkProgress) {
             if (!auth.currentUser) {
                 alert("No hay sesión iniciada. Entra primero desde index.html con tu cuenta.");
                 return null;
@@ -612,6 +525,7 @@
                 ownerId: uid,
                 name: file.name,
                 mimeType: file.type || "audio/mpeg",
+                order: nextOrder,
                 chunkCount: chunks.length,
                 audioData: chunks.length === 1 ? chunks[0] : "",
                 createdAt: serverTimestamp()
@@ -658,12 +572,43 @@
                         id: docSnap.id,
                         name: data.name || "Canción",
                         url: fullAudioUrl,
+                        order: typeof data.order === "number" ? data.order : null,
                         createdAt: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0,
                         isRemote: true
                     });
                 }
             });
             return list;
+        }
+
+        async function persistAudioOrder(newOrderedList) {
+            audioList = newOrderedList;
+            currentTrackIndex = 0;
+            updateAdminUI();
+
+            if (!currentAccountId) return;
+            try {
+                const batch = writeBatch(db);
+                newOrderedList.forEach((track, idx) => {
+                    track.order = idx;
+                    if (track.isRemote && track.id) {
+                        batch.update(doc(db, "amor_accounts", currentAccountId, "audios", track.id), { order: idx });
+                    }
+                });
+                await batch.commit();
+            } catch (err) {
+                console.error("Error guardando orden de canciones:", err);
+                alert("No se pudo guardar el orden en Firestore: " + (err.message || err.code));
+            }
+        }
+
+        async function moveAudioTrack(index, delta) {
+            const targetIndex = index + delta;
+            if (targetIndex < 0 || targetIndex >= audioList.length) return;
+            const copy = [...audioList];
+            const [moved] = copy.splice(index, 1);
+            copy.splice(targetIndex, 0, moved);
+            await persistAudioOrder(copy);
         }
 
         function subscribeAccountMedia() {
@@ -679,8 +624,6 @@
                 buildGalaxyCards();
                 return;
             }
-
-            refreshLocalCacheForAccount();
 
             unsubPhotos = onSnapshot(getAccountPhotosCol(), (snapshot) => {
                 const items = [];
@@ -745,8 +688,7 @@
                     id: 'demo-' + idx,
                     name: item.title,
                     url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
-                    isRemote: false,
-                    isLocal: false
+                    isRemote: false
                 };
             });
         }
@@ -1094,11 +1036,13 @@
             setZoom(targetZoomLevel + e.deltaY * -0.0008);
         }, { passive: true });
  
+        // ===== REPRODUCTOR DE MÚSICA (SOLO SUENA DENTRO DE LA GALAXIA) =====
         let fallbackAudioCtx = null;
         let isPlayingFallback = false;
         let fallbackInterval = null;
  
         function startMusicPlayback() {
+            if (!isExperienceStarted) return;
             if (audioList.length > 0) {
                 stopFallbackAmbient();
                 playTrack(currentTrackIndex);
@@ -1106,9 +1050,15 @@
                 startFallbackAmbient();
             }
         }
+
+        function stopAllMusic() {
+            audioPlayer.pause();
+            stopFallbackAmbient();
+            updatePlayPauseIcons(false);
+        }
  
         function playTrack(index) {
-            if (audioList.length === 0) return;
+            if (!isExperienceStarted || audioList.length === 0) return;
             currentTrackIndex = (index + audioList.length) % audioList.length;
             const track = audioList[currentTrackIndex];
  
@@ -1125,7 +1075,7 @@
         }
  
         audioPlayer.addEventListener('ended', () => {
-            playTrack(currentTrackIndex + 1);
+            if (isExperienceStarted) playTrack(currentTrackIndex + 1);
         });
  
         function updatePlayPauseIcons(isPlaying) {
@@ -1141,7 +1091,7 @@
         }
  
         function startFallbackAmbient() {
-            if (isPlayingFallback) return;
+            if (!isExperienceStarted || isPlayingFallback) return;
             try {
                 fallbackAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
                 isPlayingFallback = true;
@@ -1153,7 +1103,7 @@
                 let step = 0;
  
                 const playNote = () => {
-                    if (!isPlayingFallback || !fallbackAudioCtx) return;
+                    if (!isExperienceStarted || !isPlayingFallback || !fallbackAudioCtx) return;
                     const osc = fallbackAudioCtx.createOscillator();
                     const gain = fallbackAudioCtx.createGain();
                     osc.type = 'sine';
@@ -1177,7 +1127,10 @@
  
         function stopFallbackAmbient() {
             isPlayingFallback = false;
-            if (fallbackInterval) clearInterval(fallbackInterval);
+            if (fallbackInterval) {
+                clearInterval(fallbackInterval);
+                fallbackInterval = null;
+            }
             if (fallbackAudioCtx) {
                 fallbackAudioCtx.close().catch(() => {});
                 fallbackAudioCtx = null;
@@ -1185,6 +1138,7 @@
         }
  
         document.getElementById('music-toggle-btn').addEventListener('click', () => {
+            if (!isExperienceStarted) return;
             if (audioList.length > 0) {
                 if (audioPlayer.paused) {
                     audioPlayer.play();
@@ -1204,7 +1158,7 @@
         });
  
         document.getElementById('music-next-btn').addEventListener('click', () => {
-            if (audioList.length > 0) {
+            if (isExperienceStarted && audioList.length > 0) {
                 playTrack(currentTrackIndex + 1);
             }
         });
@@ -1223,6 +1177,7 @@
  
         document.getElementById('back-intro-btn').addEventListener('click', () => {
             isExperienceStarted = false;
+            stopAllMusic();
             galaxyExperience.style.opacity = '0';
             galaxyExperience.classList.add('pointer-events-none');
  
@@ -1394,11 +1349,13 @@
             const audioProgPct = document.getElementById('audio-progress-percent');
             audioProgWrap.classList.remove('hidden');
 
+            let nextOrder = audioList.length;
+
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
                 audioProgText.textContent = `Importando ${file.name} (${i + 1}/${files.length})...`;
                 try {
-                    await saveAudioWithoutLimit(file, (chunkPct) => {
+                    await saveAudioWithoutLimit(file, nextOrder++, (chunkPct) => {
                         const overall = Math.round(((i + chunkPct / 100) / files.length) * 100);
                         audioProgBar.style.width = `${overall}%`;
                         audioProgPct.textContent = `${overall}%`;
@@ -1423,7 +1380,6 @@
  
         document.getElementById('clear-photos-btn').addEventListener('click', async () => {
             if (!currentAccountId) return;
-            await idbClearOwner("photos", currentAccountId);
             try {
                 const snap = await getDocs(getAccountPhotosCol());
                 const batch = writeBatch(db);
@@ -1433,12 +1389,11 @@
                 alert("Error al vaciar fotos: " + (err.message || err.code));
             }
             remotePhotos = [];
-            await refreshLocalCacheForAccount();
+            mergeAndRenderMedia();
         });
  
         document.getElementById('clear-audio-btn').addEventListener('click', async () => {
             if (!currentAccountId) return;
-            await idbClearOwner("audios", currentAccountId);
             try {
                 const snap = await getDocs(getAccountAudiosCol());
                 const batch = writeBatch(db);
@@ -1455,7 +1410,7 @@
             remoteAudios = [];
             audioPlayer.pause();
             audioPlayer.src = '';
-            await refreshLocalCacheForAccount();
+            mergeAndRenderMedia();
         });
  
         document.getElementById('load-demo-btn').addEventListener('click', () => {
@@ -1465,7 +1420,7 @@
         });
  
         function updateAdminUI() {
-            const realPhotos = photosList.filter(p => p.isRemote || p.isLocal);
+            const realPhotos = photosList.filter(p => p.isRemote);
             document.getElementById('photo-count-badge').textContent =
                 realPhotos.length > 0 ? `${realPhotos.length} fotos en tu cuenta` : `${photosList.length} de ejemplo`;
  
@@ -1483,21 +1438,18 @@
                 img.className = 'w-full h-full object-cover rounded-lg border border-rose-500/30';
                 wrapper.appendChild(img);
  
-                if (photo.isRemote || photo.isLocal) {
+                if (photo.isRemote) {
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
                     delBtn.title = 'Eliminar foto';
                     delBtn.textContent = '✕';
                     delBtn.className = 'absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition';
                     delBtn.onclick = async () => {
-                        if (photo.isLocal && photo.localId != null) {
-                            await idbDelete("photos", photo.localId);
-                        }
-                        if (photo.isRemote && currentAccountId) {
+                        if (currentAccountId) {
                             try { await deleteDoc(doc(db, "amor_accounts", currentAccountId, "photos", photo.id)); } catch (_) {}
                             remotePhotos = remotePhotos.filter(x => x.id !== photo.id);
                         }
-                        await refreshLocalCacheForAccount();
+                        mergeAndRenderMedia();
                     };
                     wrapper.appendChild(delBtn);
                 }
@@ -1515,32 +1467,53 @@
                     li.className = 'flex items-center justify-between gap-2 bg-white/5 px-3 py-1.5 rounded-lg';
  
                     const titleSpan = document.createElement('span');
-                    titleSpan.className = 'truncate';
-                    titleSpan.textContent = `♪ ${idx + 1}. ${track.name}`;
+                    titleSpan.className = 'truncate flex-1';
+                    titleSpan.textContent = `${idx + 1}. ${track.name}`;
                     li.appendChild(titleSpan);
+
+                    const controlsDiv = document.createElement('div');
+                    controlsDiv.className = 'flex items-center gap-1 shrink-0';
+
+                    const upBtn = document.createElement('button');
+                    upBtn.type = 'button';
+                    upBtn.title = 'Subir canción';
+                    upBtn.textContent = '↑';
+                    upBtn.disabled = idx === 0;
+                    upBtn.className = `w-6 h-6 rounded bg-white/10 hover:bg-rose-500/40 text-white text-xs flex items-center justify-center transition ${idx === 0 ? 'opacity-25 cursor-not-allowed' : ''}`;
+                    upBtn.onclick = () => moveAudioTrack(idx, -1);
+                    controlsDiv.appendChild(upBtn);
+
+                    const downBtn = document.createElement('button');
+                    downBtn.type = 'button';
+                    downBtn.title = 'Bajar canción';
+                    downBtn.textContent = '↓';
+                    downBtn.disabled = idx === audioList.length - 1;
+                    downBtn.className = `w-6 h-6 rounded bg-white/10 hover:bg-rose-500/40 text-white text-xs flex items-center justify-center transition ${idx === audioList.length - 1 ? 'opacity-25 cursor-not-allowed' : ''}`;
+                    downBtn.onclick = () => moveAudioTrack(idx, 1);
+                    controlsDiv.appendChild(downBtn);
  
                     const delTrackBtn = document.createElement('button');
                     delTrackBtn.type = 'button';
                     delTrackBtn.title = 'Eliminar canción';
                     delTrackBtn.textContent = '✕';
-                    delTrackBtn.className = 'text-rose-300/60 hover:text-rose-400 text-xs px-1 shrink-0';
+                    delTrackBtn.className = 'w-6 h-6 rounded text-rose-300/70 hover:text-rose-400 hover:bg-red-500/20 text-xs flex items-center justify-center transition';
                     delTrackBtn.onclick = async () => {
-                        if (track.isLocal && track.localId != null) {
-                            await idbDelete("audios", track.localId);
-                        }
                         if (track.isRemote && currentAccountId) {
                             try {
                                 await deleteDoc(doc(db, "amor_accounts", currentAccountId, "audios", track.id));
-                                const chSnap = await getDocs(query(getAccountAudioChunksCol(), where("audioId", "==", track.id)));
+                                const chSnap = await getDocs(getAccountAudioChunksCol());
                                 const batch = writeBatch(db);
-                                chSnap.forEach(d => batch.delete(d.ref));
+                                chSnap.forEach(d => {
+                                    if (d.data().audioId === track.id) batch.delete(d.ref);
+                                });
                                 await batch.commit();
                             } catch (_) {}
                             remoteAudios = remoteAudios.filter(x => x.id !== track.id);
                         }
-                        await refreshLocalCacheForAccount();
+                        mergeAndRenderMedia();
                     };
-                    li.appendChild(delTrackBtn);
+                    controlsDiv.appendChild(delTrackBtn);
+                    li.appendChild(controlsDiv);
  
                     audioListEl.appendChild(li);
                 });
@@ -1549,7 +1522,6 @@
  
         function applyDetectedAccount(authUser) {
             if (authUser && authUser.uid) {
-                // Conservar el UID exacto con mayúsculas y minúsculas para coincidir con request.auth.uid
                 currentAccountId = authUser.uid;
                 currentAccountLabel = authUser.email || authUser.displayName || authUser.uid;
             } else {
