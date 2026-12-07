@@ -14,16 +14,39 @@
   .word{font-size:1.5rem;font-weight:800;letter-spacing:-.5px}
   .lead{color:#b3b3b3;font-size:.75rem;text-transform:uppercase;letter-spacing:2px;margin-bottom:14px}
   .cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  .card{position:relative;display:flex;flex-direction:column;gap:6px;background:#121212;border:1px solid #2a2a2a;border-radius:12px;padding:28px 24px;text-decoration:none;color:#fff;transition:border-color .2s,background .2s}
+  .card{position:relative;display:flex;flex-direction:column;gap:6px;background:#121212;border:1px solid #2a2a2a;border-radius:12px;padding:28px 24px;text-decoration:none;color:#fff;transition:border-color .2s,background .2s;cursor:pointer;text-align:left;font:inherit}
   .card:hover,.card:focus-visible{border-color:#3b82f6;background:#161616;outline:none}
   .card h2{font-size:1.5rem;font-weight:700}
   .card p{color:#b3b3b3;font-size:.9rem;line-height:1.45}
   .go{margin-top:16px;font-size:.72rem;text-transform:uppercase;letter-spacing:1.5px;color:#3b82f6;font-weight:700}
   .tag{position:absolute;top:16px;right:16px;font-size:.62rem;letter-spacing:1px;text-transform:uppercase;color:#3b82f6;border:1px solid #3b82f6;border-radius:10px;padding:2px 8px;display:none}
-  .admin{margin-top:14px;flex-direction:row;align-items:center;justify-content:space-between;padding:18px 24px}
+  .admin{margin-top:14px;flex-direction:row;align-items:center;justify-content:space-between;padding:18px 24px;width:100%}
   .admin h2{font-size:1.05rem}
   .admin .go{margin:0;white-space:nowrap}
+
+  /* Sección Amor con bordes rosas */
+  .card.love{border-color:#ec4899;background:#160b12}
+  .card.love:hover,.card.love:focus-visible{border-color:#f472b6;background:#1f0e19}
+  .card.love .go{color:#f472b6}
+
   .foot{margin-top:28px;color:#555;font-size:.78rem}
+
+  /* Modal de clave */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .modal-backdrop.open{display:flex}
+  .modal{width:100%;max-width:380px;background:#121212;border:1px solid #ec4899;border-radius:14px;padding:24px;box-shadow:0 0 30px rgba(236,72,153,.18)}
+  .modal h3{font-size:1.2rem;margin-bottom:6px;color:#fff}
+  .modal p{color:#b3b3b3;font-size:.86rem;margin-bottom:16px;line-height:1.4}
+  .modal input{width:100%;padding:11px 13px;border-radius:9px;border:1px solid #3a2230;background:#0a0a0a;color:#fff;font-size:.95rem;margin-bottom:10px;outline:none}
+  .modal input:focus{border-color:#f472b6}
+  .modal-err{color:#fb7185;font-size:.78rem;min-height:18px;margin-bottom:10px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end}
+  .btn{padding:9px 15px;border-radius:9px;font-size:.82rem;font-weight:700;cursor:pointer;border:1px solid transparent}
+  .btn-cancel{background:#1c1c1c;color:#ccc;border-color:#333}
+  .btn-cancel:hover{background:#242424}
+  .btn-ok{background:#ec4899;color:#fff}
+  .btn-ok:hover{background:#f472b6}
+
   @media(max-width:600px){.cards{grid-template-columns:1fr}.card{padding:22px 20px}}
 </style>
 </head>
@@ -35,13 +58,72 @@
     <a class="card" href="pc.html"><span class="tag" id="tagP">Recomendado</span><h2>PC</h2><p>Pantalla grande, barra lateral y todos los paneles.</p><span class="go">Entrar</span></a>
     <a class="card" href="movil.html"><span class="tag" id="tagM">Recomendado</span><h2>Móvil</h2><p>Menú inferior y reproductor compacto para el teléfono.</p><span class="go">Entrar</span></a>
   </div>
-  <a class="card admin" href="ayuda.html"><div><h2>Ayuda</h2><p>Cómo registrarte, importar música, crear listas y usar amigos y chat.</p></div><span class="go">Leer</span></a>
+  <a class="card admin" href="ayuda.html"><div><h2>Ayuda</h2><p>Guía de uso y tickets de soporte si tienes un problema.</p></div><span class="go">Leer</span></a>
   <a class="card admin" href="admin.html"><div><h2>Administración</h2><p>Logo, usuarios y canciones. Requiere una key.</p></div><span class="go">Acceder</span></a>
+  <button type="button" class="card admin love" id="loveBtn"><div><h2>Amor</h2><p>Espacio privado protegido con clave.</p></div><span class="go">Entrar</span></button>
   <p class="foot">Misma cuenta y misma música en todas las versiones.</p>
 </div>
+
+<div class="modal-backdrop" id="loveModal" role="dialog" aria-modal="true" aria-labelledby="loveTitle">
+  <form class="modal" id="loveForm">
+    <h3 id="loveTitle">Acceso a Amor</h3>
+    <p>Introduce la clave para continuar.</p>
+    <input type="password" id="loveKey" autocomplete="off" placeholder="Escribe la clave..." required>
+    <div class="modal-err" id="loveErr"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-cancel" id="loveCancel">Cancelar</button>
+      <button type="submit" class="btn btn-ok">Entrar</button>
+    </div>
+  </form>
+</div>
+
 <script>
   var phone = window.innerWidth < 800 || (window.matchMedia && matchMedia('(pointer:coarse)').matches && window.innerWidth < 1000);
   document.getElementById(phone ? 'tagM' : 'tagP').style.display = 'block';
+
+  (function () {
+    const btn = document.getElementById('loveBtn');
+    const modal = document.getElementById('loveModal');
+    const form = document.getElementById('loveForm');
+    const input = document.getElementById('loveKey');
+    const err = document.getElementById('loveErr');
+    const cancel = document.getElementById('loveCancel');
+    const targetUrl = 'https://omeles121212.github.io/OmeleSongs/amor.html';
+
+    function openModal() {
+      err.textContent = '';
+      input.value = '';
+      modal.classList.add('open');
+      setTimeout(() => input.focus(), 20);
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      err.textContent = '';
+      input.value = '';
+    }
+
+    btn.addEventListener('click', openModal);
+    cancel.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (input.value === 'amor2026') {
+        window.location.href = targetUrl;
+      } else {
+        err.textContent = 'Clave incorrecta. Inténtalo de nuevo.';
+        input.select();
+      }
+    });
+  })();
 </script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
