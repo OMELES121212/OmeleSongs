@@ -18,6 +18,8 @@
   .btn{background:#3b82f6;color:#fff;border:none;padding:11px 18px;border-radius:6px;font-weight:600;cursor:pointer;font-size:.9rem;text-decoration:none;display:inline-block;text-align:center}
   .btn.ghost{background:transparent;border:1px solid #3a3a3a}
   .btn.danger{background:#7f1d1d}
+  .btn.love{background:#ec4899;color:#fff}
+  .btn.love:hover{background:#f472b6}
   .btn.sm{padding:6px 12px;font-size:.8rem}
   .btn:disabled{opacity:.4;cursor:default}
   .lnk{color:#b3b3b3;font-size:.85rem;text-align:center}
@@ -27,22 +29,32 @@
   .brand small{color:#3b82f6;font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px}
   .lg{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#000}
   .lg img,.lg svg,.logo-prev img,.logo-prev svg,.av img{width:100%;height:100%;object-fit:cover}
-  .tabs{display:flex;gap:4px;background:#121212;padding:4px;border-radius:24px;margin-left:auto}
+  .tabs{display:flex;gap:4px;background:#121212;padding:4px;border-radius:24px;margin-left:auto;flex-wrap:wrap}
   .tab{padding:8px 18px;border-radius:20px;cursor:pointer;color:#b3b3b3;font-size:.85rem;font-weight:600;border:none;background:transparent}
   .tab.active{background:#fff;color:#000}
+  .tab.love-tab{color:#f472b6;border:1px solid rgba(236,72,153,.4)}
+  .tab.love-tab.active{background:#ec4899;color:#fff;border-color:#f472b6}
   main{padding:24px;max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
   section{display:flex;flex-direction:column;gap:14px}
   .card{background:#121212;border:1px solid #2a2a2a;border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:12px}
+  .card.love-card{border-color:#ec4899;background:#160b12}
   .card h2{font-size:1.05rem;color:#3b82f6}
+  .card.love-card h2{color:#f472b6}
   .card p,.muted{color:#b3b3b3;font-size:.88rem}
-  .row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:#181818;border:1px solid #222}
+  .row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;background:#181818;border:1px solid #222;flex-wrap:wrap}
   .grow{flex:1;min-width:0}
   .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .s{font-size:.8rem;color:#b3b3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .uid-code{font-family:Consolas,Monaco,monospace;font-size:.75rem;color:#93c5fd;background:#101827;border:1px solid #1e3a5f;padding:2px 7px;border-radius:6px;display:inline-block;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pill{font-size:.62rem;text-transform:uppercase;letter-spacing:.5px;border:1px solid #3a3a3a;border-radius:10px;padding:2px 8px;color:#b3b3b3;white-space:nowrap}
+  .pill.love{border-color:#ec4899;color:#f9a8d4}
   .av{width:36px;height:36px;border-radius:50%;background:#333;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700}
   .logo-prev{width:120px;height:120px;border-radius:50%;background:#000;border:1px solid #2a2a2a;overflow:hidden}
   .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .love-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+  .love-thumb{position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(236,72,153,.4);background:#1b0c15;aspect-ratio:1/1}
+  .love-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .love-thumb .del-ph{position:absolute;top:6px;right:6px}
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#282828;border:1px solid #3e3e3e;padding:12px 20px;border-radius:24px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:50}
   .toast.show{opacity:1}
 </style>
@@ -80,6 +92,7 @@
       <button class="tab active" data-t="logo">Logo</button>
       <button class="tab" data-t="users">Usuarios</button>
       <button class="tab" data-t="songs">Canciones</button>
+      <button class="tab love-tab" data-t="love">Amor</button>
     </div>
     <a class="btn ghost sm" href="index.html">Inicio</a>
     <button class="btn ghost sm" id="outBtn">Cerrar sesión</button>
@@ -103,7 +116,7 @@
       <div id="usersListView">
         <div class="card">
           <h2>Usuarios <span class="muted" id="userCount"></span></h2>
-          <input type="text" id="userSearch" placeholder="Buscar por nombre o usuario...">
+          <input type="text" id="userSearch" placeholder="Buscar por nombre, usuario, correo o ID...">
           <div id="userList" style="display:flex;flex-direction:column;gap:8px"></div>
         </div>
       </div>
@@ -116,6 +129,34 @@
         <p>Eliminar una canción la quita de Explorar, de las listas de todos los usuarios y borra su archivo guardado.</p>
         <input type="text" id="songSearch" placeholder="Buscar por título, artista o usuario...">
         <div id="songList" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </section>
+
+    <section id="s-love" class="hide">
+      <div class="card love-card">
+        <h2>Espacio Amor · Cuentas y recuerdos privados</h2>
+        <p>Consulta el ID de cuenta (<span class="pill love">amor_accounts</span>) y administra sus fotos y canciones guardadas.</p>
+        <div class="bar">
+          <input type="text" id="loveAccountInput" placeholder="Introduce el ID de cuenta (uid o cuenta)" style="flex:1;min-width:200px">
+          <button class="btn love sm" id="loveLoadBtn">Cargar cuenta</button>
+        </div>
+        <div id="loveQuickAccounts" class="bar"></div>
+      </div>
+
+      <div class="card love-card" id="loveMediaCard">
+        <div class="bar">
+          <h2 id="loveActiveTitle" style="flex:1">Selecciona una cuenta</h2>
+          <span class="pill love" id="lovePhotoCount">0 fotos</span>
+          <span class="pill love" id="loveAudioCount">0 canciones</span>
+        </div>
+        <div>
+          <p class="muted" style="margin-bottom:8px">Fotos privadas</p>
+          <div id="lovePhotosGrid" class="love-grid"><p class="muted">Sin datos cargados.</p></div>
+        </div>
+        <div style="margin-top:8px">
+          <p class="muted" style="margin-bottom:8px">Canciones privadas</p>
+          <div id="loveAudiosList" style="display:flex;flex-direction:column;gap:8px"><p class="muted">Sin canciones cargadas.</p></div>
+        </div>
       </div>
     </section>
   </main>
@@ -131,7 +172,7 @@
   const auth = getAuth(app), db = getFirestore(app);
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const okImg = s => (typeof s === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s)) ? s : null;
+  const okImg = s => (typeof s === 'string' && /^(data:image\/(jpeg|png|webp|gif|svg\+xml);base64,[A-Za-z0-9+\/=]+|https?:\/\/)/.test(s)) ? s : null;
   const DEFAULT_LOGO = '<svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="40" stroke="#1877F2" stroke-width="16" stroke-dasharray="180 100" stroke-linecap="round" transform="rotate(-45 50 50)"/><path d="M50 20 C35 20 25 35 25 50 C25 65 35 80 50 80 C65 80 75 65 75 50 C75 35 65 20 50 20 Z" fill="#fff"/></svg>';
   let tt; const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 3000); };
   const show = id => ['gateLogin', 'gateKey', 'panel'].forEach(x => $(x).classList.toggle('hide', x !== id));
@@ -148,7 +189,6 @@
   $('kIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('kBtn').click(); });
   $('kOut').onclick = () => signOut(auth);
   $('outBtn').onclick = () => signOut(auth);
-  // La key la valida Firestore (reglas del servidor): si es incorrecta, la escritura se rechaza.
   $('kBtn').onclick = async () => {
     const k = $('kIn').value.trim(); $('kErr').textContent = ''; if (!k || !U) return;
     try { await setDoc(doc(db, 'admins', U.uid), { key: k }); $('kIn').value = ''; openPanel(); }
@@ -159,9 +199,10 @@
   document.querySelectorAll('.tab').forEach(b => b.onclick = () => setTab(b.dataset.t));
   function setTab(t) {
     document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.t === t));
-    ['logo', 'users', 'songs'].forEach(x => $('s-' + x).classList.toggle('hide', x !== t));
+    ['logo', 'users', 'songs', 'love'].forEach(x => $('s-' + x).classList.toggle('hide', x !== t));
     if (t === 'users') { $('usersListView').classList.remove('hide'); $('userDetailView').classList.add('hide'); loadUsers(); }
     if (t === 'songs') loadSongs();
+    if (t === 'love') initLoveTab();
   }
 
   // ===== LOGO =====
@@ -186,20 +227,45 @@
     try { await deleteDoc(doc(db, 'config', 'site')); pendingLogo = null; $('logoSave').disabled = true; paintLogo(null); toast('Logo restaurado'); } catch (e) { toast(e.message); }
   };
 
-  // ===== USUARIOS Y SUS LISTAS =====
+  // ===== USUARIOS (CON ID Y CORREO) Y SUS LISTAS =====
   let users = [], curLists = [];
+  window.copyText = txt => {
+    navigator.clipboard?.writeText(txt).then(() => toast('ID copiado: ' + txt)).catch(() => toast(txt));
+  };
   async function loadUsers() {
     try {
       const s = await getDocs(collection(db, 'users'));
-      users = s.docs.map(d => ({ uid: d.id, name: String(d.data().name || '').slice(0, 30), username: String(d.data().username || '').slice(0, 20), photo: okImg(d.data().photo) })).sort((a, b) => a.username.localeCompare(b.username));
+      users = s.docs.map(d => {
+        const x = d.data();
+        return {
+          uid: d.id,
+          name: String(x.name || x.displayName || '').slice(0, 40),
+          username: String(x.username || x.handle || '').slice(0, 30),
+          email: String(x.email || x.mail || '').slice(0, 80),
+          photo: okImg(x.photo || x.avatar)
+        };
+      }).sort((a, b) => a.username.localeCompare(b.username));
     } catch (e) { toast(e.message); }
     renderUsers();
   }
-  const avatar = u => `<div class="av">${u.photo ? `<img src="${u.photo}" alt="">` : esc((u.name || u.username || '?')[0].toUpperCase())}</div>`;
+  const avatar = u => `<div class="av">${u.photo ? `<img src="${u.photo}" alt="">` : esc((u.name || u.username || u.email || '?')[0].toUpperCase())}</div>`;
   function renderUsers() {
-    const q = $('userSearch').value.toLowerCase(), l = users.filter(u => (u.name + ' ' + u.username).toLowerCase().includes(q));
+    const q = $('userSearch').value.toLowerCase().trim();
+    const l = users.filter(u => (u.name + ' ' + u.username + ' ' + u.email + ' ' + u.uid).toLowerCase().includes(q));
     $('userCount').textContent = '(' + users.length + ')';
-    $('userList').innerHTML = l.map(u => `<div class="row">${avatar(u)}<div class="grow"><div class="t">${esc(u.name)}</div><div class="s">@${esc(u.username)}</div></div><button class="btn sm" data-u="${esc(u.uid)}" onclick="openUser(this.dataset.u)">Ver listas</button></div>`).join('') || '<p class="muted">Sin resultados.</p>';
+    $('userList').innerHTML = l.map(u => `
+      <div class="row">
+        ${avatar(u)}
+        <div class="grow">
+          <div class="t">${esc(u.name || 'Sin nombre')} <span class="muted" style="font-weight:400">${u.username ? '@' + esc(u.username) : ''}</span></div>
+          <div class="s">${u.email ? 'Correo: ' + esc(u.email) : 'Correo no registrado en perfil'}</div>
+          <div class="uid-code" title="${esc(u.uid)}">ID: ${esc(u.uid)}</div>
+        </div>
+        <button class="btn ghost sm" onclick="copyText(${JSON.stringify(u.uid)})">Copiar ID</button>
+        <button class="btn love sm" data-u="${esc(u.uid)}" onclick="inspectLoveFromUser(this.dataset.u)">Ver Amor</button>
+        <button class="btn sm" data-u="${esc(u.uid)}" onclick="openUser(this.dataset.u)">Ver listas</button>
+      </div>
+    `).join('') || '<p class="muted">Sin resultados.</p>';
   }
   $('userSearch').oninput = renderUsers;
   window.openUser = async uid => {
@@ -212,7 +278,19 @@
     renderUser(u);
   };
   function renderUser(u) {
-    $('userDetailView').innerHTML = `<div class="bar"><button class="btn ghost sm" onclick="backUsers()">Volver</button><div class="row" style="flex:1">${avatar(u)}<div class="grow"><div class="t">${esc(u.name)}</div><div class="s">@${esc(u.username)}</div></div></div></div>` +
+    $('userDetailView').innerHTML = `
+      <div class="bar">
+        <button class="btn ghost sm" onclick="backUsers()">Volver</button>
+        <div class="row" style="flex:1">
+          ${avatar(u)}
+          <div class="grow">
+            <div class="t">${esc(u.name || 'Sin nombre')} ${u.username ? '· @' + esc(u.username) : ''}</div>
+            <div class="s">${u.email ? 'Correo: ' + esc(u.email) : 'Correo no registrado en perfil'}</div>
+            <div class="uid-code">ID: ${esc(u.uid)}</div>
+          </div>
+          <button class="btn ghost sm" onclick="copyText(${JSON.stringify(u.uid)})">Copiar ID</button>
+        </div>
+      </div>` +
       (curLists.map(p => `<div class="card"><div class="bar"><h2 style="flex:1">${esc(p.name)}</h2><span class="pill">${esc(p.type)}</span><span class="pill">${p.songs.length} canciones</span></div>` +
         (p.songs.map((s, i) => `<div class="row"><div class="grow"><div class="t">${esc(s.title)}</div><div class="s">${esc(s.artist)}</div></div><button class="btn danger sm" data-p="${esc(p.id)}" data-i="${i}" onclick="rmFromList(this.dataset.p, Number(this.dataset.i))">Quitar</button></div>`).join('') || '<p class="muted">Lista vacía.</p>') + '</div>').join('') || '<p class="muted">Este usuario no tiene listas.</p>');
     window._curUser = u;
@@ -253,6 +331,127 @@
     if (!confirm(`¿Eliminar «${s.title}» de Explorar y de las listas de todos los usuarios? No se puede deshacer.`)) return;
     toast('Eliminando…');
     try { await purge(s); gsongs = gsongs.filter(x => x.url !== s.url); renderSongs(); toast('Canción eliminada'); } catch (e) { toast('No se pudo eliminar: ' + e.message); }
+  };
+
+  // ===== SECCIÓN AMOR (CUENTAS, FOTOS Y CANCIONES PRIVADAS) =====
+  let activeLoveAccount = '';
+  let lovePhotos = [], loveAudios = [];
+
+  async function initLoveTab() {
+    if (!users.length) {
+      try {
+        const s = await getDocs(collection(db, 'users'));
+        users = s.docs.map(d => ({
+          uid: d.id,
+          name: String(d.data().name || d.data().displayName || '').slice(0, 40),
+          username: String(d.data().username || d.data().handle || '').slice(0, 30),
+          email: String(d.data().email || d.data().mail || '').slice(0, 80),
+          photo: okImg(d.data().photo || d.data().avatar)
+        }));
+      } catch (_) {}
+    }
+
+    const quick = $('loveQuickAccounts');
+    const sampleUsers = users.slice(0, 6);
+    quick.innerHTML = sampleUsers.length
+      ? sampleUsers.map(u => `<button type="button" class="btn ghost sm" onclick="selectLoveAccount(${JSON.stringify(u.uid)})">${esc(u.username || u.name || u.uid.slice(0, 10))}</button>`).join('')
+      : '';
+
+    if (!activeLoveAccount && U) {
+      activeLoveAccount = U.uid;
+      $('loveAccountInput').value = U.uid;
+      await loadLoveAccount(U.uid);
+    } else if (activeLoveAccount) {
+      await loadLoveAccount(activeLoveAccount);
+    }
+  }
+
+  window.selectLoveAccount = async accId => {
+    $('loveAccountInput').value = accId;
+    await loadLoveAccount(accId);
+  };
+
+  window.inspectLoveFromUser = async uid => {
+    activeLoveAccount = uid;
+    $('loveAccountInput').value = uid;
+    setTab('love');
+  };
+
+  $('loveLoadBtn').onclick = () => {
+    const acc = $('loveAccountInput').value.trim();
+    if (!acc) return toast('Escribe un ID de cuenta');
+    loadLoveAccount(acc);
+  };
+  $('loveAccountInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('loveLoadBtn').click();
+  });
+
+  async function loadLoveAccount(accId) {
+    activeLoveAccount = accId;
+    $('loveActiveTitle').textContent = 'Cuenta: ' + accId;
+    $('lovePhotosGrid').innerHTML = '<p class="muted">Cargando fotos…</p>';
+    $('loveAudiosList').innerHTML = '<p class="muted">Cargando canciones…</p>';
+
+    try {
+      const pSnap = await getDocs(collection(db, 'amor_accounts', accId, 'photos'));
+      lovePhotos = pSnap.docs.map(d => ({ id: d.id, name: String(d.data().name || 'Foto'), src: okImg(d.data().thumbData || d.data().imageData) })).filter(x => x.src);
+
+      const aSnap = await getDocs(collection(db, 'amor_accounts', accId, 'audios'));
+      loveAudios = aSnap.docs.map(d => ({ id: d.id, name: String(d.data().name || 'Canción') }));
+    } catch (e) {
+      toast('No se pudo leer la cuenta Amor: ' + e.message);
+      lovePhotos = [];
+      loveAudios = [];
+    }
+
+    renderLoveMedia();
+  }
+
+  function renderLoveMedia() {
+    $('lovePhotoCount').textContent = lovePhotos.length + ' fotos';
+    $('loveAudioCount').textContent = loveAudios.length + ' canciones';
+
+    $('lovePhotosGrid').innerHTML = lovePhotos.length
+      ? lovePhotos.map(p => `
+          <div class="love-thumb" title="${esc(p.name)}">
+            <img src="${p.src}" alt="${esc(p.name)}">
+            <button type="button" class="btn danger sm del-ph" onclick="delLovePhoto(${JSON.stringify(p.id)})">✕</button>
+          </div>
+        `).join('')
+      : '<p class="muted">No hay fotos privadas en esta cuenta.</p>';
+
+    $('loveAudiosList').innerHTML = loveAudios.length
+      ? loveAudios.map(a => `
+          <div class="row">
+            <div class="grow"><div class="t">${esc(a.name)}</div><div class="s">ID: ${esc(a.id)}</div></div>
+            <button type="button" class="btn danger sm" onclick="delLoveAudio(${JSON.stringify(a.id)})">Eliminar</button>
+          </div>
+        `).join('')
+      : '<p class="muted">No hay canciones privadas en esta cuenta.</p>';
+  }
+
+  window.delLovePhoto = async photoId => {
+    if (!activeLoveAccount || !confirm('¿Eliminar esta foto privada de la cuenta?')) return;
+    try {
+      await deleteDoc(doc(db, 'amor_accounts', activeLoveAccount, 'photos', photoId));
+      lovePhotos = lovePhotos.filter(x => x.id !== photoId);
+      renderLoveMedia();
+      toast('Foto eliminada');
+    } catch (e) {
+      toast('Error al eliminar: ' + e.message);
+    }
+  };
+
+  window.delLoveAudio = async audioId => {
+    if (!activeLoveAccount || !confirm('¿Eliminar esta canción privada de la cuenta?')) return;
+    try {
+      await deleteDoc(doc(db, 'amor_accounts', activeLoveAccount, 'audios', audioId));
+      loveAudios = loveAudios.filter(x => x.id !== audioId);
+      renderLoveMedia();
+      toast('Canción eliminada');
+    } catch (e) {
+      toast('Error al eliminar: ' + e.message);
+    }
   };
 </script>
 </body>
