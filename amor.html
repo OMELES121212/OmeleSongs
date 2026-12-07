@@ -166,7 +166,7 @@
         </svg>
     </div>
  
-    <!-- PANTALLA 1: INICIO CON EL CORAZÓN CENTRAL "¿ESTÁS LISTA?" -->
+    <!-- PANTALLA 1: INICIO CON EL CORAZÓN CENTRAL "¿ESTÁS LISTO?" -->
     <div id="intro-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-6 transition-all duration-1000 ease-in-out">
         <!-- Resplandor detrás del corazón -->
         <div class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-rose-600/20 rounded-full blur-3xl pointer-events-none"></div>
@@ -203,6 +203,9 @@
  
         <p id="intro-status-hint" class="mt-6 text-xs sm:text-sm text-rose-200/60 tracking-wide text-center max-w-xs">
             Sube el volumen y prepárate para viajar por nuestros recuerdos
+        </p>
+        <p id="account-badge-intro" class="mt-2 text-[11px] text-rose-300/75 bg-white/5 border border-rose-500/25 rounded-full px-3 py-1">
+            Cuenta privada: cargando...
         </p>
     </div>
  
@@ -256,7 +259,7 @@
                 <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
             </div>
             <h2 class="font-romantic text-xl font-bold text-white mb-1">Acceso Privado</h2>
-            <p class="text-xs text-rose-200/70 mb-5">Introduce la llave secreta para gestionar las fotos y la música</p>
+            <p class="text-xs text-rose-200/70 mb-5">Introduce la llave secreta para gestionar las fotos y la música de tu cuenta</p>
             <input id="secret-key-input" type="password" placeholder="Escribe la clave..." autocomplete="off"
                    class="w-full bg-black/50 border border-rose-500/40 focus:border-rose-400 rounded-xl px-4 py-3 text-center text-white tracking-widest uppercase outline-none mb-2">
             <p id="key-error-msg" class="text-xs text-rose-400 h-4 mb-3"></p>
@@ -266,42 +269,57 @@
         </div>
     </div>
  
-    <!-- MODAL 2: PANEL DE IMPORTACIÓN (FOTOS Y MÚSICA) -->
+    <!-- MODAL 2: PANEL DE IMPORTACIÓN (FOTOS Y MÚSICA PRIVADAS EN FIRESTORE) -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
         <div class="bg-[#160a1a] border border-rose-500/40 rounded-3xl p-5 sm:p-7 w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl">
             <div class="flex items-center justify-between border-b border-rose-500/20 pb-4 mb-4">
                 <div>
                     <h2 class="font-romantic text-xl sm:text-2xl font-bold text-rose-100">Creador de la Galaxia</h2>
-                    <p class="text-xs text-rose-300/70">Todo se guarda automáticamente en este navegador</p>
+                    <p id="admin-account-label" class="text-xs text-rose-300/75">Base de datos privada por cuenta en Firestore</p>
                 </div>
                 <button id="close-admin-modal" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-rose-200">✕</button>
             </div>
  
             <div class="overflow-y-auto space-y-5 pr-1 flex-1">
+                <!-- Identificador de cuenta privada -->
+                <div class="bg-black/40 border border-rose-500/25 rounded-2xl p-3.5">
+                    <label for="account-id-input" class="block text-xs font-semibold text-rose-100 mb-1.5">
+                        Cuenta activa (cada cuenta tiene sus propias fotos)
+                    </label>
+                    <div class="flex gap-2">
+                        <input id="account-id-input" type="text" placeholder="Ej: tu_usuario o correo"
+                               class="flex-1 bg-black/60 border border-rose-500/30 focus:border-rose-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
+                        <button id="apply-account-btn" type="button"
+                                class="px-3.5 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 text-xs font-semibold transition shrink-0">
+                            Cambiar cuenta
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Sección Fotos -->
                 <div class="bg-black/40 border border-rose-500/25 rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-2">
                         <span class="font-semibold text-sm text-rose-100 flex items-center gap-2">
-                            <span>📸</span> Fotos de la Galaxia (Sin límite)
+                            <span>📸</span> Fotos Privadas de tu Cuenta
                         </span>
                         <span id="photo-count-badge" class="text-xs bg-rose-500/20 text-rose-300 px-2.5 py-0.5 rounded-full font-medium">
                             0 fotos
                         </span>
                     </div>
-                    <p class="text-xs text-rose-200/60 mb-3">Importa cientos de fotos de golpe; se optimizan automáticamente para que la galaxia vaya fluida.</p>
+                    <p class="text-xs text-rose-200/60 mb-3">Se guardan en Firestore vinculadas a tu cuenta y se comprimen automáticamente para cargar rápido.</p>
                     <div class="flex flex-wrap gap-2">
                         <label class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition shadow">
                             + Importar Fotos
                             <input id="photo-file-input" type="file" accept="image/*" multiple class="hidden">
                         </label>
-                        <button id="clear-photos-btn" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 text-rose-200 text-xs font-medium transition">
-                            Vaciar fotos
+                        <button id="clear-photos-btn" type="button" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 text-rose-200 text-xs font-medium transition">
+                            Vaciar mis fotos
                         </button>
                     </div>
                     <!-- Barra de progreso de importación masiva -->
                     <div id="import-progress-container" class="hidden mt-3">
                         <div class="flex justify-between text-[11px] text-rose-200 mb-1">
-                            <span id="import-progress-text">Optimizando recuerdos...</span>
+                            <span id="import-progress-text">Subiendo recuerdos...</span>
                             <span id="import-progress-percent">0%</span>
                         </div>
                         <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
@@ -316,19 +334,19 @@
                 <div class="bg-black/40 border border-rose-500/25 rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-2">
                         <span class="font-semibold text-sm text-rose-100 flex items-center gap-2">
-                            <span>🎵</span> Canciones (Sin límite)
+                            <span>🎵</span> Canciones de tu Cuenta
                         </span>
                         <span id="audio-count-badge" class="text-xs bg-pink-500/20 text-pink-300 px-2.5 py-0.5 rounded-full font-medium">
                             0 canciones
                         </span>
                     </div>
-                    <p class="text-xs text-rose-200/60 mb-3">Sube todas las canciones que quieras en MP3/WAV/M4A. Sonarán seguidas en bucle.</p>
+                    <p class="text-xs text-rose-200/60 mb-3">Sube clips o pistas ligeras en MP3/WAV/M4A asociadas a tu cuenta en Firestore.</p>
                     <div class="flex flex-wrap gap-2">
                         <label class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-rose-600 hover:from-purple-500 hover:to-rose-500 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition shadow">
                             + Importar Música
                             <input id="audio-file-input" type="file" accept="audio/*" multiple class="hidden">
                         </label>
-                        <button id="clear-audio-btn" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 text-rose-200 text-xs font-medium transition">
+                        <button id="clear-audio-btn" type="button" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 text-rose-200 text-xs font-medium transition">
                             Vaciar música
                         </button>
                     </div>
@@ -339,16 +357,16 @@
                 <!-- Botón de prueba rápida -->
                 <div class="bg-rose-500/10 border border-rose-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
                     <div class="text-xs text-rose-200/80">
-                        ¿Quieres ver cómo queda antes de subir tus fotos?
+                        ¿Quieres ver cómo queda la galaxia antes de subir tus fotos?
                     </div>
-                    <button id="load-demo-btn" class="shrink-0 py-2 px-3.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/50 text-white text-xs font-semibold transition">
+                    <button id="load-demo-btn" type="button" class="shrink-0 py-2 px-3.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/50 text-white text-xs font-semibold transition">
                         Cargar demo
                     </button>
                 </div>
             </div>
  
             <div class="pt-4 mt-4 border-t border-rose-500/20 flex justify-end">
-                <button id="save-and-close-admin" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-white text-rose-950 font-bold text-sm hover:bg-rose-100 transition shadow-lg">
+                <button id="save-and-close-admin" type="button" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-white text-rose-950 font-bold text-sm hover:bg-rose-100 transition shadow-lg">
                     Listo y Guardar
                 </button>
             </div>
@@ -388,19 +406,41 @@
     <!-- Elemento de Audio HTML5 -->
     <audio id="bg-audio-player" preload="auto"></audio>
  
-    <script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import {
+            getFirestore, collection, addDoc, deleteDoc, doc, query, where,
+            onSnapshot, getDocs, writeBatch, serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
         /**
          * ============================================================================
-         * 1. CONFIGURACIÓN Y ESTADO GLOBAL
+         * 1. CONFIGURACIÓN FIREBASE Y ESTADO GLOBAL
          * ============================================================================
          */
         const SECRET_KEY = "SELEMO";
-        const DB_NAME = "GalaxiaCorazonesDB";
-        const DB_VERSION = 1;
- 
-        let db = null;
-        let photosList = []; // Array de { id, url, name }
-        let audioList = [];  // Array de { id, url, name }
+        const firebaseConfig = {
+            apiKey: "AIzaSyA-5HVRRsmjdWozaAIFNICImav0mxw6iwE",
+            authDomain: "omelesongs.firebaseapp.com",
+            projectId: "omelesongs",
+            storageBucket: "omelesongs.firebasestorage.app",
+            messagingSenderId: "445242431171",
+            appId: "1:445242431171:web:ea6fe6ae9015ca78c5b476"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let currentAccountId = "invitado_local";
+        let currentAccountLabel = "Invitado";
+        let unsubPhotos = null;
+        let unsubAudios = null;
+        let usingDemoPhotos = false;
+
+        let photosList = []; // Array de { id, url, thumbUrl, name, isRemote }
+        let audioList = [];  // Array de { id, url, name, isRemote }
         let currentTrackIndex = 0;
         let currentLightboxIndex = 0;
         let isExperienceStarted = false;
@@ -411,84 +451,74 @@
         const galaxyStage = document.getElementById('galaxy-stage');
         const startHeartBtn = document.getElementById('start-heart-btn');
         const audioPlayer = document.getElementById('bg-audio-player');
- 
+        const accountBadgeIntro = document.getElementById('account-badge-intro');
+        const adminAccountLabel = document.getElementById('admin-account-label');
+        const accountIdInput = document.getElementById('account-id-input');
+
+        /**
+         * Detecta la cuenta activa de Omelesongs (Firebase Auth o sesión guardada)
+         */
+        function sanitizeAccountKey(raw) {
+            return String(raw || "")
+                .trim()
+                .toLowerCase()
+                .replace(/[^a-z0-9._@-]/g, "_")
+                .slice(0, 80);
+        }
+
+        function extractAccountFromStorage() {
+            const override = sanitizeAccountKey(localStorage.getItem("omelesongs_amor_account") || "");
+            if (override) {
+                return { id: override, label: override };
+            }
+
+            const candidateKeys = [
+                "currentUser", "user", "activeUser", "loggedUser",
+                "omeles_user", "omelesongs_user", "sessionUser", "uid", "username"
+            ];
+
+            for (const key of candidateKeys) {
+                for (const store of [sessionStorage, localStorage]) {
+                    try {
+                        const raw = store.getItem(key);
+                        if (!raw) continue;
+                        if (raw.startsWith("{")) {
+                            const parsed = JSON.parse(raw);
+                            const candidate = parsed.uid || parsed.id || parsed.username || parsed.user || parsed.email || parsed.name;
+                            const clean = sanitizeAccountKey(candidate);
+                            if (clean) return { id: clean, label: String(candidate) };
+                        } else {
+                            const clean = sanitizeAccountKey(raw);
+                            if (clean) return { id: clean, label: raw };
+                        }
+                    } catch (_) {}
+                }
+            }
+
+            return { id: "cuenta_privada_default", label: "Cuenta por defecto" };
+        }
+
+        function refreshAccountUI() {
+            accountBadgeIntro.textContent = `Cuenta privada: ${currentAccountLabel}`;
+            adminAccountLabel.textContent = `Espacio privado de: ${currentAccountLabel} (ID: ${currentAccountId})`;
+            accountIdInput.value = currentAccountLabel;
+        }
+
+        function getAccountPhotosCol() {
+            return collection(db, "amor_accounts", currentAccountId, "photos");
+        }
+
+        function getAccountAudiosCol() {
+            return collection(db, "amor_accounts", currentAccountId, "audios");
+        }
+
         /**
          * ============================================================================
-         * 2. ALMACENAMIENTO PERSISTENTE CON INDEXEDDB (SOPORTA MUCHAS FOTOS Y MP3)
+         * 2. BASE DE DATOS PRIVADA EN CLOUD FIRESTORE (POR CUENTA / ownerId)
          * ============================================================================
          */
-        function initDatabase() {
+        function compressImageToDataURL(file, maxDim = 900, quality = 0.72) {
             return new Promise((resolve, reject) => {
-                const request = indexedDB.open(DB_NAME, DB_VERSION);
- 
-                request.onupgradeneeded = (event) => {
-                    const database = event.target.result;
-                    if (!database.objectStoreNames.contains('photos')) {
-                        database.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
-                    }
-                    if (!database.objectStoreNames.contains('audios')) {
-                        database.createObjectStore('audios', { keyPath: 'id', autoIncrement: true });
-                    }
-                };
- 
-                request.onsuccess = (event) => {
-                    db = event.target.result;
-                    resolve(db);
-                };
- 
-                request.onerror = (event) => {
-                    console.error("Error abriendo IndexedDB:", event.target.error);
-                    reject(event.target.error);
-                };
-            });
-        }
- 
-        function saveFileToDB(storeName, fileObj) {
-            return new Promise((resolve, reject) => {
-                const transaction = db.transaction([storeName], 'readwrite');
-                const store = transaction.objectStore(storeName);
-                const request = store.add(fileObj);
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error);
-            });
-        }
- 
-        function getAllFromDB(storeName) {
-            return new Promise((resolve, reject) => {
-                const transaction = db.transaction([storeName], 'readonly');
-                const store = transaction.objectStore(storeName);
-                const request = store.getAll();
-                request.onsuccess = () => resolve(request.result);
-                request.onerror = () => reject(request.error);
-            });
-        }
- 
-        function clearStoreDB(storeName) {
-            return new Promise((resolve, reject) => {
-                const transaction = db.transaction([storeName], 'readwrite');
-                const store = transaction.objectStore(storeName);
-                const request = store.clear();
-                request.onsuccess = () => resolve();
-                request.onerror = () => reject(request.error);
-            });
-        }
- 
-        function deleteItemFromDB(storeName, id) {
-            return new Promise((resolve, reject) => {
-                const transaction = db.transaction([storeName], 'readwrite');
-                const store = transaction.objectStore(storeName);
-                const request = store.delete(id);
-                request.onsuccess = () => resolve();
-                request.onerror = () => reject(request.error);
-            });
-        }
- 
-        /**
-         * Genera una miniatura ligera (260px) en formato WebP/JPEG para que la galaxia
-         * fluya a 60 FPS incluso con cientos de fotos, manteniendo el archivo original para el zoom.
-         */
-        function createThumbnailBlob(file, maxDim = 260) {
-            return new Promise((resolve) => {
                 const img = new Image();
                 const tempUrl = URL.createObjectURL(file);
                 img.onload = () => {
@@ -505,67 +535,94 @@
                     const offCtx = offCanvas.getContext('2d');
                     offCtx.drawImage(img, 0, 0, w, h);
                     URL.revokeObjectURL(tempUrl);
-                    offCanvas.toBlob((blob) => {
-                        resolve(blob || file);
-                    }, 'image/jpeg', 0.8);
+                    try {
+                        resolve(offCanvas.toDataURL('image/jpeg', quality));
+                    } catch (e) {
+                        reject(e);
+                    }
                 };
-                img.onerror = () => {
+                img.onerror = (err) => {
                     URL.revokeObjectURL(tempUrl);
-                    resolve(file);
+                    reject(err);
                 };
                 img.src = tempUrl;
             });
         }
- 
-        /**
-         * Carga las fotos y canciones guardadas en el navegador al abrir la página
-         */
-        async function loadSavedMedia() {
-            try {
-                await initDatabase();
-                const savedPhotos = await getAllFromDB('photos');
-                const savedAudios = await getAllFromDB('audios');
- 
-                // Liberar URLs previas si existían
-                photosList.forEach(p => {
-                    if (p.isBlob) {
-                        URL.revokeObjectURL(p.url);
-                        if (p.thumbUrl && p.thumbUrl !== p.url) URL.revokeObjectURL(p.thumbUrl);
-                    }
-                });
-                audioList.forEach(a => { if (a.isBlob) URL.revokeObjectURL(a.url); });
- 
-                photosList = savedPhotos.map(item => {
-                    const fullUrl = item.blob ? URL.createObjectURL(item.blob) : item.url;
-                    const thumbUrl = item.thumbBlob ? URL.createObjectURL(item.thumbBlob) : fullUrl;
-                    return {
-                        id: item.id,
-                        name: item.name,
-                        url: fullUrl,
-                        thumbUrl: thumbUrl,
-                        isBlob: !!item.blob
-                    };
-                });
- 
-                audioList = savedAudios.map(item => ({
-                    id: item.id,
-                    name: item.name,
-                    url: item.blob ? URL.createObjectURL(item.blob) : item.url,
-                    isBlob: !!item.blob
-                }));
- 
-                // Si no hay fotos aún, cargar automáticamente fotos artísticas de ejemplo para que nunca se vea vacío
-                if (photosList.length === 0) {
+
+        function fileToDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function subscribeAccountMedia() {
+            if (unsubPhotos) { unsubPhotos(); unsubPhotos = null; }
+            if (unsubAudios) { unsubAudios(); unsubAudios = null; }
+
+            let remotePhotos = [];
+            let photosLoadedOnce = false;
+
+            const syncPhotosToGalaxy = () => {
+                if (remotePhotos.length > 0) {
+                    usingDemoPhotos = false;
+                    photosList = remotePhotos;
+                } else if (photosLoadedOnce) {
+                    usingDemoPhotos = true;
                     loadDemoPhotosOnly();
                 }
- 
                 updateAdminUI();
                 buildGalaxyCards();
-            } catch (err) {
-                console.error("Error cargando medios:", err);
-                loadDemoPhotosOnly();
-                buildGalaxyCards();
-            }
+            };
+
+            const qPhotos = query(getAccountPhotosCol(), where("ownerId", "==", currentAccountId));
+            unsubPhotos = onSnapshot(qPhotos, (snapshot) => {
+                const items = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    items.push({
+                        id: docSnap.id,
+                        name: data.name || "Recuerdo",
+                        url: data.imageData,
+                        thumbUrl: data.thumbData || data.imageData,
+                        createdAt: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0,
+                        isRemote: true
+                    });
+                });
+                items.sort((a, b) => b.createdAt - a.createdAt);
+                remotePhotos = items;
+                photosLoadedOnce = true;
+                syncPhotosToGalaxy();
+            }, (err) => {
+                console.error("Error leyendo fotos privadas de Firestore:", err);
+                photosLoadedOnce = true;
+                syncPhotosToGalaxy();
+            });
+
+            const qAudios = query(getAccountAudiosCol(), where("ownerId", "==", currentAccountId));
+            unsubAudios = onSnapshot(qAudios, (snapshot) => {
+                const tracks = [];
+                snapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data.audioData) {
+                        tracks.push({
+                            id: docSnap.id,
+                            name: data.name || "Canción",
+                            url: data.audioData,
+                            createdAt: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0,
+                            isRemote: true
+                        });
+                    }
+                });
+                tracks.sort((a, b) => a.createdAt - b.createdAt);
+                audioList = tracks;
+                if (currentTrackIndex >= audioList.length) currentTrackIndex = 0;
+                updateAdminUI();
+            }, (err) => {
+                console.error("Error leyendo canciones privadas de Firestore:", err);
+            });
         }
  
         /**
@@ -601,7 +658,7 @@
                     id: 'demo-' + idx,
                     name: item.title,
                     url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
-                    isBlob: false
+                    isRemote: false
                 };
             });
         }
@@ -1185,7 +1242,7 @@
  
         /**
          * ============================================================================
-         * 8. ACCESO SECRETO ("SELEMO") Y GESTIÓN DE IMPORTACIÓN DE ARCHIVOS
+         * 8. ACCESO SECRETO ("SELEMO") Y GESTIÓN PRIVADA EN FIRESTORE
          * ============================================================================
          */
         const keyModal = document.getElementById('key-modal');
@@ -1213,6 +1270,7 @@
                 keyModal.classList.remove('flex');
                 adminModal.classList.remove('hidden');
                 adminModal.classList.add('flex');
+                refreshAccountUI();
                 updateAdminUI();
             } else {
                 keyErrorMsg.textContent = "Clave incorrecta. Inténtalo de nuevo.";
@@ -1231,8 +1289,19 @@
  
         document.getElementById('close-admin-modal').addEventListener('click', closeAdminModal);
         document.getElementById('save-and-close-admin').addEventListener('click', closeAdminModal);
+
+        document.getElementById('apply-account-btn').addEventListener('click', () => {
+            const typed = accountIdInput.value.trim();
+            const clean = sanitizeAccountKey(typed);
+            if (!clean) return;
+            localStorage.setItem("omelesongs_amor_account", clean);
+            currentAccountId = clean;
+            currentAccountLabel = typed;
+            refreshAccountUI();
+            subscribeAccountMedia();
+        });
  
-        // Importar múltiples fotos sin límite con optimización progresiva
+        // Importar múltiples fotos privadas a Firestore
         document.getElementById('photo-file-input').addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             if (!files.length) return;
@@ -1247,16 +1316,23 @@
             for (let idx = 0; idx < files.length; idx++) {
                 const file = files[idx];
                 const pct = Math.round(((idx + 1) / files.length) * 100);
-                progressText.textContent = `Procesando foto ${idx + 1} de ${files.length}...`;
+                progressText.textContent = `Subiendo foto ${idx + 1} de ${files.length}...`;
                 progressPercent.textContent = `${pct}%`;
                 progressBar.style.width = `${pct}%`;
- 
-                const thumbBlob = await createThumbnailBlob(file, 260);
-                await saveFileToDB('photos', {
-                    name: file.name,
-                    blob: file,
-                    thumbBlob: thumbBlob
-                });
+
+                try {
+                    const imageData = await compressImageToDataURL(file, 900, 0.72);
+                    const thumbData = await compressImageToDataURL(file, 260, 0.75);
+                    await addDoc(getAccountPhotosCol(), {
+                        ownerId: currentAccountId,
+                        name: file.name,
+                        imageData,
+                        thumbData,
+                        createdAt: serverTimestamp()
+                    });
+                } catch (err) {
+                    console.error("Error subiendo foto a Firestore:", err);
+                }
             }
  
             e.target.value = '';
@@ -1264,60 +1340,71 @@
                 progressContainer.classList.add('hidden');
                 progressBar.style.width = '0%';
             }, 600);
- 
-            await loadSavedMedia();
         });
  
-        // Importar múltiples archivos de música sin límite
+        // Importar archivos de música privados a Firestore (recomendado archivos ligeros < 700 KB por límite de documento)
         document.getElementById('audio-file-input').addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             if (!files.length) return;
  
             for (const file of files) {
-                await saveFileToDB('audios', {
-                    name: file.name,
-                    blob: file
-                });
+                if (file.size > 750 * 1024) {
+                    alert(`"${file.name}" pesa más de 750 KB y Firestore limita el tamaño por documento. Usa un clip ligero o formato comprimido.`);
+                    continue;
+                }
+                try {
+                    const audioData = await fileToDataURL(file);
+                    await addDoc(getAccountAudiosCol(), {
+                        ownerId: currentAccountId,
+                        name: file.name,
+                        audioData,
+                        createdAt: serverTimestamp()
+                    });
+                } catch (err) {
+                    console.error("Error subiendo canción a Firestore:", err);
+                }
             }
+
             e.target.value = '';
-            await loadSavedMedia();
- 
-            // Si la experiencia ya había empezado, arrancar la nueva lista de canciones
-            if (isExperienceStarted) {
+            if (isExperienceStarted && audioList.length > 0) {
                 startMusicPlayback();
             }
         });
  
-        // Vaciar fotos
+        // Vaciar fotos privadas de la cuenta actual
         document.getElementById('clear-photos-btn').addEventListener('click', async () => {
-            await clearStoreDB('photos');
-            await loadSavedMedia();
+            const snap = await getDocs(query(getAccountPhotosCol(), where("ownerId", "==", currentAccountId)));
+            const batch = writeBatch(db);
+            snap.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
         });
  
-        // Vaciar música
+        // Vaciar canciones privadas de la cuenta actual
         document.getElementById('clear-audio-btn').addEventListener('click', async () => {
-            await clearStoreDB('audios');
+            const snap = await getDocs(query(getAccountAudiosCol(), where("ownerId", "==", currentAccountId)));
+            const batch = writeBatch(db);
+            snap.forEach((d) => batch.delete(d.ref));
+            await batch.commit();
             audioPlayer.pause();
             audioPlayer.src = '';
-            await loadSavedMedia();
         });
  
-        // Cargar demo
-        document.getElementById('load-demo-btn').addEventListener('click', async () => {
-            await clearStoreDB('photos');
+        // Cargar demo visual local
+        document.getElementById('load-demo-btn').addEventListener('click', () => {
+            usingDemoPhotos = true;
             loadDemoPhotosOnly();
             updateAdminUI();
             buildGalaxyCards();
         });
  
         function updateAdminUI() {
-            const realPhotos = photosList.filter(p => p.isBlob);
+            const realPhotos = photosList.filter(p => p.isRemote);
             document.getElementById('photo-count-badge').textContent =
-                realPhotos.length > 0 ? `${realPhotos.length} fotos cargadas` : `${photosList.length} de ejemplo`;
+                realPhotos.length > 0 ? `${realPhotos.length} fotos en tu cuenta` : `${photosList.length} de ejemplo`;
  
             document.getElementById('audio-count-badge').textContent = `${audioList.length} canciones`;
  
-            // Renderizar TODAS las miniaturas en el modal sin límite, con botón para borrar cada una
+            // Renderizar miniaturas con botón para borrar individualmente en Firestore
             const previewContainer = document.getElementById('admin-photo-preview');
             previewContainer.innerHTML = '';
             photosList.forEach(photo => {
@@ -1330,15 +1417,14 @@
                 img.className = 'w-full h-full object-cover rounded-lg border border-rose-500/30';
                 wrapper.appendChild(img);
  
-                if (photo.isBlob) {
+                if (photo.isRemote) {
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
-                    delBtn.title = 'Eliminar foto';
+                    delBtn.title = 'Eliminar foto de tu cuenta';
                     delBtn.textContent = '✕';
                     delBtn.className = 'absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition';
                     delBtn.onclick = async () => {
-                        await deleteItemFromDB('photos', photo.id);
-                        await loadSavedMedia();
+                        await deleteDoc(doc(db, "amor_accounts", currentAccountId, "photos", photo.id));
                     };
                     wrapper.appendChild(delBtn);
                 }
@@ -1346,11 +1432,11 @@
                 previewContainer.appendChild(wrapper);
             });
  
-            // Renderizar lista completa de canciones con opción de eliminar individualmente
+            // Renderizar lista de canciones de la cuenta con opción de eliminar
             const audioListEl = document.getElementById('admin-audio-list');
             audioListEl.innerHTML = '';
             if (audioList.length === 0) {
-                audioListEl.innerHTML = '<li class="text-rose-300/50 italic">No hay canciones importadas aún.</li>';
+                audioListEl.innerHTML = '<li class="text-rose-300/50 italic">No hay canciones guardadas en esta cuenta aún.</li>';
             } else {
                 audioList.forEach((track, idx) => {
                     const li = document.createElement('li');
@@ -1367,8 +1453,7 @@
                     delTrackBtn.textContent = '✕';
                     delTrackBtn.className = 'text-rose-300/60 hover:text-rose-400 text-xs px-1 shrink-0';
                     delTrackBtn.onclick = async () => {
-                        await deleteItemFromDB('audios', track.id);
-                        await loadSavedMedia();
+                        await deleteDoc(doc(db, "amor_accounts", currentAccountId, "audios", track.id));
                     };
                     li.appendChild(delTrackBtn);
  
@@ -1382,12 +1467,29 @@
          * 9. INICIALIZACIÓN AL CARGAR LA VENTANA
          * ============================================================================
          */
-        window.onload = async function () {
+        function applyDetectedAccount(authUser) {
+            if (authUser && authUser.uid) {
+                currentAccountId = sanitizeAccountKey(authUser.uid);
+                currentAccountLabel = authUser.email || authUser.displayName || authUser.uid;
+            } else {
+                const info = extractAccountFromStorage();
+                currentAccountId = info.id;
+                currentAccountLabel = info.label;
+            }
+            refreshAccountUI();
+            subscribeAccountMedia();
+        }
+
+        window.onload = function () {
             animateCanvas();
             updateGalaxyLoop();
-            await loadSavedMedia();
+            loadDemoPhotosOnly();
+            buildGalaxyCards();
+            applyDetectedAccount(auth.currentUser);
+            onAuthStateChanged(auth, (user) => {
+                applyDetectedAccount(user);
+            });
         };
     </script>
 </body>
 </html>
- 
