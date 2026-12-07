@@ -5,12 +5,9 @@
     <script>try{if(sessionStorage.getItem('amor_ok')!=='1')location.replace('index.html');}catch(e){location.replace('index.html');}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Nuestra Galaxia de Recuerdos</title>
-    <!-- Tailwind CSS para diseño limpio y responsivo -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Tipografía elegante y romántica -->
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Estilos base y ocultar cursor nativo en pantallas táctiles/ratón */
         * {
             box-sizing: border-box;
             user-select: none;
@@ -28,7 +25,6 @@
             color: #fff;
         }
  
-        /* Ocultar cursor por defecto en dispositivos con ratón fino */
         @media (pointer: fine) {
             body, button, input, a, .cursor-pointer {
                 cursor: none !important;
@@ -39,7 +35,6 @@
             font-family: 'Cinzel', serif;
         }
  
-        /* Animación de latido para el corazón principal */
         @keyframes heartbeat {
             0% { transform: scale(1); filter: drop-shadow(0 0 25px rgba(244, 63, 94, 0.7)); }
             14% { transform: scale(1.1); filter: drop-shadow(0 0 45px rgba(244, 63, 94, 0.95)); }
@@ -60,7 +55,6 @@
             filter: drop-shadow(0 0 55px rgba(251, 113, 133, 1));
         }
  
-        /* Cursor personalizado de corazón */
         #custom-cursor {
             position: fixed;
             top: 0;
@@ -80,7 +74,6 @@
             }
         }
  
-        /* Contenedor de fotos flotantes en la galaxia */
         #galaxy-stage {
             position: fixed;
             inset: 0;
@@ -117,7 +110,6 @@
             pointer-events: none;
         }
  
-        /* Badge de corazón en las esquinas de cada foto */
         .photo-heart-badge {
             position: absolute;
             top: -8px;
@@ -133,7 +125,6 @@
             pointer-events: none;
         }
  
-        /* Scrollbar personalizado para el panel admin */
         ::-webkit-scrollbar {
             width: 6px;
         }
@@ -149,10 +140,8 @@
 </head>
 <body>
  
-    <!-- Canvas de fondo: Estrellas, Nebulosa y Corazones Flotantes + Estela del Cursor -->
     <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
  
-    <!-- Cursor personalizado en forma de corazón -->
     <div id="custom-cursor">
         <svg viewBox="0 0 32 32" class="w-full h-full drop-shadow-[0_0_8px_rgba(255,105,180,0.9)]">
             <defs>
@@ -166,12 +155,10 @@
         </svg>
     </div>
  
-    <!-- PANTALLA 1: INICIO CON EL CORAZÓN CENTRAL "¿ESTÁS LISTO?" -->
+    <!-- PANTALLA 1: INICIO -->
     <div id="intro-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-6 transition-all duration-1000 ease-in-out">
-        <!-- Resplandor detrás del corazón -->
         <div class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-rose-600/20 rounded-full blur-3xl pointer-events-none"></div>
  
-        <!-- Botón Corazón Gigante -->
         <button id="start-heart-btn" aria-label="Comenzar experiencia" class="relative group flex items-center justify-center focus:outline-none heart-beat p-4">
             <svg viewBox="0 0 200 185" class="w-64 h-60 sm:w-80 sm:h-72 md:w-96 md:h-88 overflow-visible">
                 <defs>
@@ -181,16 +168,10 @@
                         <stop offset="75%" stop-color="#d90429"/>
                         <stop offset="100%" stop-color="#800f2f"/>
                     </radialGradient>
-                    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feGaussianBlur stdDeviation="4" result="blur" />
-                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
-                    </filter>
                 </defs>
-                <!-- Forma de corazón -->
                 <path fill="url(#mainHeartGrad)" stroke="#ffc2d1" stroke-width="2.5"
                       d="M100 175 C100 175 12 118 12 58 C12 28 35 8 62 8 C80 8 94 18 100 32 C106 18 120 8 138 8 C165 8 188 28 188 58 C188 118 100 175 100 175 Z"/>
             </svg>
-            <!-- Texto dentro del corazón -->
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-8 pt-2 pointer-events-none">
                 <span class="font-romantic text-xl sm:text-2xl md:text-3xl font-bold tracking-wider text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] leading-tight">
                     ¿ESTÁS LISTO?
@@ -209,15 +190,12 @@
         </p>
     </div>
  
-    <!-- PANTALLA 2: GALAXIA INTERACTIVA DE FOTOS Y CORAZONES -->
+    <!-- PANTALLA 2: GALAXIA -->
     <div id="galaxy-experience" class="fixed inset-0 z-10 opacity-0 pointer-events-none transition-opacity duration-1000">
-        <!-- Escenario donde flotan las tarjetas de fotos -->
         <div id="galaxy-stage"></div>
  
-        <!-- Mini Reproductor de Música (Arriba a la izquierda) -->
         <div id="music-player-bar" class="fixed top-4 left-4 z-40 flex items-center gap-3 bg-black/45 hover:bg-black/65 backdrop-blur-md border border-rose-500/30 rounded-full py-2 px-4 shadow-lg transition-all max-w-[85vw] sm:max-w-sm">
             <button id="music-toggle-btn" class="w-8 h-8 rounded-full bg-gradient-to-tr from-rose-600 to-pink-500 flex items-center justify-center text-white shadow shrink-0 hover:scale-105 transition">
-                <!-- Icono Pausa/Play dinámico -->
                 <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
                 <svg id="icon-play" class="w-4 h-4 hidden ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
             </button>
@@ -230,12 +208,10 @@
             </button>
         </div>
  
-        <!-- Botón volver al inicio (Arriba a la derecha discreto) -->
         <button id="back-intro-btn" title="Volver al corazón inicial" class="fixed top-4 right-4 z-40 bg-black/40 hover:bg-black/65 backdrop-blur-md border border-rose-500/25 rounded-full p-2.5 text-rose-200/80 hover:text-white transition shadow-lg">
             <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
         </button>
  
-        <!-- Ayuda flotante inferior -->
         <div class="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none text-center w-full px-4">
             <span class="inline-block bg-black/40 backdrop-blur-sm border border-white/10 rounded-full px-3.5 py-1 text-[10px] sm:text-xs text-rose-100/75">
                 Arrastra libremente • Pellizca o usa la rueda para zoom • Toca una foto
@@ -243,7 +219,7 @@
         </div>
     </div>
  
-    <!-- MINI BOTÓN SECRETO ABAJO A LA DERECHA (KEY: SELEMO) -->
+    <!-- BOTÓN SECRETO (KEY: SELEMO) -->
     <button id="secret-admin-trigger" aria-label="Configuración secreta" title="Acceso privado"
             class="fixed bottom-3 right-3 z-50 w-9 h-9 rounded-full bg-rose-500/10 hover:bg-rose-500/30 border border-rose-400/20 flex items-center justify-center text-rose-300/40 hover:text-rose-200 transition-all duration-300 backdrop-blur-sm">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -251,7 +227,7 @@
         </svg>
     </button>
  
-    <!-- MODAL 1: PETICIÓN DE CLAVE SECRETA (SELEMO) -->
+    <!-- MODAL 1: CLAVE -->
     <div id="key-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
         <div class="bg-[#180c1c] border border-rose-500/40 rounded-3xl p-6 sm:p-8 w-full max-w-sm shadow-2xl text-center relative">
             <button id="close-key-modal" class="absolute top-4 right-4 text-rose-300/60 hover:text-white p-1">✕</button>
@@ -269,19 +245,18 @@
         </div>
     </div>
  
-    <!-- MODAL 2: PANEL DE IMPORTACIÓN (FOTOS Y MÚSICA PRIVADAS EN FIRESTORE) -->
+    <!-- MODAL 2: PANEL CREADOR -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
         <div class="bg-[#160a1a] border border-rose-500/40 rounded-3xl p-5 sm:p-7 w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl">
             <div class="flex items-center justify-between border-b border-rose-500/20 pb-4 mb-4">
                 <div>
                     <h2 class="font-romantic text-xl sm:text-2xl font-bold text-rose-100">Creador de la Galaxia</h2>
-                    <p id="admin-account-label" class="text-xs text-rose-300/75">Base de datos privada por cuenta en Firestore</p>
+                    <p id="admin-account-label" class="text-xs text-rose-300/75">Base de datos privada por cuenta</p>
                 </div>
                 <button id="close-admin-modal" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-rose-200">✕</button>
             </div>
  
             <div class="overflow-y-auto space-y-5 pr-1 flex-1">
-                <!-- Identificador de cuenta privada -->
                 <div class="bg-black/40 border border-rose-500/25 rounded-2xl p-3.5">
                     <label for="account-id-input" class="block text-xs font-semibold text-rose-100 mb-1.5">
                         Cuenta activa (cada cuenta tiene sus propias fotos)
@@ -306,7 +281,7 @@
                             0 fotos
                         </span>
                     </div>
-                    <p class="text-xs text-rose-200/60 mb-3">Se guardan en Firestore vinculadas a tu cuenta y se comprimen automáticamente para cargar rápido.</p>
+                    <p class="text-xs text-rose-200/60 mb-3">Importa las fotos que quieras; se optimizan y se muestran al instante en la galaxia.</p>
                     <div class="flex flex-wrap gap-2">
                         <label class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition shadow">
                             + Importar Fotos
@@ -316,7 +291,6 @@
                             Vaciar mis fotos
                         </button>
                     </div>
-                    <!-- Barra de progreso de importación masiva -->
                     <div id="import-progress-container" class="hidden mt-3">
                         <div class="flex justify-between text-[11px] text-rose-200 mb-1">
                             <span id="import-progress-text">Subiendo recuerdos...</span>
@@ -326,21 +300,20 @@
                             <div id="import-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-150" style="width: 0%"></div>
                         </div>
                     </div>
-                    <!-- Miniaturas de vista previa con opción de borrado individual -->
                     <div id="admin-photo-preview" class="grid grid-cols-5 sm:grid-cols-6 gap-2 mt-3 max-h-40 overflow-y-auto pr-1"></div>
                 </div>
  
-                <!-- Sección Música -->
+                <!-- Sección Música SIN LÍMITE DE TAMAÑO -->
                 <div class="bg-black/40 border border-rose-500/25 rounded-2xl p-4">
                     <div class="flex items-center justify-between mb-2">
                         <span class="font-semibold text-sm text-rose-100 flex items-center gap-2">
-                            <span>🎵</span> Canciones de tu Cuenta
+                            <span>🎵</span> Canciones de tu Cuenta (Sin límite)
                         </span>
                         <span id="audio-count-badge" class="text-xs bg-pink-500/20 text-pink-300 px-2.5 py-0.5 rounded-full font-medium">
                             0 canciones
                         </span>
                     </div>
-                    <p class="text-xs text-rose-200/60 mb-3">Sube clips o pistas ligeras en MP3/WAV/M4A asociadas a tu cuenta en Firestore.</p>
+                    <p class="text-xs text-rose-200/60 mb-3">Sube cualquier canción MP3/WAV/M4A sin límite de peso; se divide en fragmentos automáticamente.</p>
                     <div class="flex flex-wrap gap-2">
                         <label class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-rose-600 hover:from-purple-500 hover:to-rose-500 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition shadow">
                             + Importar Música
@@ -350,11 +323,18 @@
                             Vaciar música
                         </button>
                     </div>
-                    <!-- Lista de canciones importadas -->
+                    <div id="audio-progress-container" class="hidden mt-3">
+                        <div class="flex justify-between text-[11px] text-rose-200 mb-1">
+                            <span id="audio-progress-text">Guardando canción...</span>
+                            <span id="audio-progress-percent">0%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                            <div id="audio-progress-bar" class="h-full bg-gradient-to-r from-purple-500 to-rose-400 transition-all duration-150" style="width: 0%"></div>
+                        </div>
+                    </div>
                     <ul id="admin-audio-list" class="mt-3 space-y-1.5 text-xs text-rose-100/85 max-h-32 overflow-y-auto pr-1"></ul>
                 </div>
  
-                <!-- Botón de prueba rápida -->
                 <div class="bg-rose-500/10 border border-rose-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
                     <div class="text-xs text-rose-200/80">
                         ¿Quieres ver cómo queda la galaxia antes de subir tus fotos?
@@ -373,19 +353,14 @@
         </div>
     </div>
  
-    <!-- MODAL 3: VISOR DE FOTO AMPLIADA (LIGHTBOX) -->
+    <!-- MODAL 3: VISOR LIGHTBOX -->
     <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-xl p-4 sm:p-8 transition-opacity duration-300">
-        <!-- Botón cerrar -->
         <button id="lightbox-close" class="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 w-11 h-11 rounded-full bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center text-lg transition">
             ✕
         </button>
- 
-        <!-- Botón Anterior -->
         <button id="lightbox-prev" class="absolute left-3 sm:left-8 z-50 w-11 h-11 rounded-full bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center transition">
             ‹
         </button>
- 
-        <!-- Contenedor central de la foto ampliada -->
         <div class="relative max-w-4xl max-h-[82vh] flex flex-col items-center justify-center">
             <div class="p-2 sm:p-3 rounded-2xl bg-gradient-to-br from-rose-400/40 via-pink-500/20 to-amber-300/30 shadow-[0_0_60px_rgba(244,63,94,0.45)] border border-rose-300/30">
                 <img id="lightbox-img" src="" alt="Recuerdo ampliado" class="max-h-[72vh] max-w-[85vw] sm:max-w-[75vw] object-contain rounded-xl">
@@ -396,29 +371,21 @@
                 <span class="text-rose-400">♥</span>
             </div>
         </div>
- 
-        <!-- Botón Siguiente -->
         <button id="lightbox-next" class="absolute right-3 sm:right-8 z-50 w-11 h-11 rounded-full bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center transition">
             ›
         </button>
     </div>
  
-    <!-- Elemento de Audio HTML5 -->
     <audio id="bg-audio-player" preload="auto"></audio>
  
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import {
-            getFirestore, collection, addDoc, deleteDoc, doc, query, where,
+            getFirestore, collection, addDoc, setDoc, deleteDoc, doc, query, where,
             onSnapshot, getDocs, writeBatch, serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        /**
-         * ============================================================================
-         * 1. CONFIGURACIÓN FIREBASE Y ESTADO GLOBAL
-         * ============================================================================
-         */
         const SECRET_KEY = "SELEMO";
         const firebaseConfig = {
             apiKey: "AIzaSyA-5HVRRsmjdWozaAIFNICImav0mxw6iwE",
@@ -433,19 +400,22 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
-        let currentAccountId = "invitado_local";
-        let currentAccountLabel = "Invitado";
+        let currentAccountId = "cuenta_privada_default";
+        let currentAccountLabel = "Cuenta por defecto";
         let unsubPhotos = null;
         let unsubAudios = null;
-        let usingDemoPhotos = false;
 
-        let photosList = []; // Array de { id, url, thumbUrl, name, isRemote }
-        let audioList = [];  // Array de { id, url, name, isRemote }
+        let localPhotos = [];
+        let remotePhotos = [];
+        let localAudios = [];
+        let remoteAudios = [];
+
+        let photosList = [];
+        let audioList = [];
         let currentTrackIndex = 0;
         let currentLightboxIndex = 0;
         let isExperienceStarted = false;
- 
-        // Referencias DOM principales
+
         const introScreen = document.getElementById('intro-screen');
         const galaxyExperience = document.getElementById('galaxy-experience');
         const galaxyStage = document.getElementById('galaxy-stage');
@@ -455,9 +425,112 @@
         const adminAccountLabel = document.getElementById('admin-account-label');
         const accountIdInput = document.getElementById('account-id-input');
 
-        /**
-         * Detecta la cuenta activa de Omelesongs (Firebase Auth o sesión guardada)
-         */
+        // ===== INDEXEDDB LOCAL DE RESPALDO SIN LÍMITE =====
+        let idb = null;
+        function openIDB() {
+            return new Promise((resolve) => {
+                if (idb) return resolve(idb);
+                const req = indexedDB.open("OmeleSongsAmorLocalDB", 1);
+                req.onupgradeneeded = (ev) => {
+                    const d = ev.target.result;
+                    if (!d.objectStoreNames.contains("photos")) d.createObjectStore("photos", { keyPath: "id", autoIncrement: true });
+                    if (!d.objectStoreNames.contains("audios")) d.createObjectStore("audios", { keyPath: "id", autoIncrement: true });
+                };
+                req.onsuccess = (ev) => { idb = ev.target.result; resolve(idb); };
+                req.onerror = () => resolve(null);
+            });
+        }
+
+        async function idbAdd(storeName, obj) {
+            const d = await openIDB();
+            if (!d) return null;
+            return new Promise((resolve) => {
+                const tx = d.transaction([storeName], "readwrite");
+                const r = tx.objectStore(storeName).add(obj);
+                r.onsuccess = () => resolve(r.result);
+                r.onerror = () => resolve(null);
+            });
+        }
+
+        async function idbGetByOwner(storeName, ownerId) {
+            const d = await openIDB();
+            if (!d) return [];
+            return new Promise((resolve) => {
+                const tx = d.transaction([storeName], "readonly");
+                const r = tx.objectStore(storeName).getAll();
+                r.onsuccess = () => resolve((r.result || []).filter(x => x.ownerId === ownerId));
+                r.onerror = () => resolve([]);
+            });
+        }
+
+        async function idbDelete(storeName, id) {
+            const d = await openIDB();
+            if (!d) return;
+            return new Promise((resolve) => {
+                const tx = d.transaction([storeName], "readwrite");
+                const r = tx.objectStore(storeName).delete(id);
+                r.onsuccess = () => resolve();
+                r.onerror = () => resolve();
+            });
+        }
+
+        async function idbClearOwner(storeName, ownerId) {
+            const items = await idbGetByOwner(storeName, ownerId);
+            for (const it of items) await idbDelete(storeName, it.id);
+        }
+
+        async function refreshLocalCacheForAccount() {
+            const pRows = await idbGetByOwner("photos", currentAccountId);
+            localPhotos = pRows.map(p => ({
+                id: "local_p_" + p.id,
+                localId: p.id,
+                name: p.name || "Recuerdo",
+                url: p.url || (p.blob ? URL.createObjectURL(p.blob) : ""),
+                thumbUrl: p.thumbUrl || p.url || (p.thumbBlob ? URL.createObjectURL(p.thumbBlob) : ""),
+                createdAt: p.createdAt || 0,
+                isLocal: true
+            })).filter(x => x.url);
+
+            const aRows = await idbGetByOwner("audios", currentAccountId);
+            localAudios = aRows.map(a => ({
+                id: "local_a_" + a.id,
+                localId: a.id,
+                name: a.name || "Canción",
+                url: a.blob ? URL.createObjectURL(a.blob) : (a.url || ""),
+                createdAt: a.createdAt || 0,
+                isLocal: true
+            })).filter(x => x.url);
+
+            mergeAndRenderMedia();
+        }
+
+        function mergeAndRenderMedia() {
+            const combinedPhotos = [...remotePhotos, ...localPhotos];
+            const uniquePhotosMap = new Map();
+            for (const p of combinedPhotos) {
+                if (!uniquePhotosMap.has(p.id)) uniquePhotosMap.set(p.id, p);
+            }
+            const allPhotos = Array.from(uniquePhotosMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (allPhotos.length > 0) {
+                photosList = allPhotos;
+            } else {
+                loadDemoPhotosOnly();
+            }
+
+            const combinedAudios = [...remoteAudios, ...localAudios];
+            const uniqueAudiosMap = new Map();
+            for (const a of combinedAudios) {
+                if (!uniqueAudiosMap.has(a.id)) uniqueAudiosMap.set(a.id, a);
+            }
+            audioList = Array.from(uniqueAudiosMap.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            if (currentTrackIndex >= audioList.length) currentTrackIndex = 0;
+
+            updateAdminUI();
+            buildGalaxyCards();
+        }
+
+        // ===== DETECCIÓN DE CUENTA =====
         function sanitizeAccountKey(raw) {
             return String(raw || "")
                 .trim()
@@ -468,9 +541,7 @@
 
         function extractAccountFromStorage() {
             const override = sanitizeAccountKey(localStorage.getItem("omelesongs_amor_account") || "");
-            if (override) {
-                return { id: override, label: override };
-            }
+            if (override) return { id: override, label: override };
 
             const candidateKeys = [
                 "currentUser", "user", "activeUser", "loggedUser",
@@ -512,12 +583,12 @@
             return collection(db, "amor_accounts", currentAccountId, "audios");
         }
 
-        /**
-         * ============================================================================
-         * 2. BASE DE DATOS PRIVADA EN CLOUD FIRESTORE (POR CUENTA / ownerId)
-         * ============================================================================
-         */
-        function compressImageToDataURL(file, maxDim = 900, quality = 0.72) {
+        function getAccountAudioChunksCol() {
+            return collection(db, "amor_accounts", currentAccountId, "audio_chunks");
+        }
+
+        // ===== COMPRESIÓN DE FOTOS =====
+        function compressImageToDataURL(file, maxDim = 800, quality = 0.68) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 const tempUrl = URL.createObjectURL(file);
@@ -558,76 +629,133 @@
             });
         }
 
+        // ===== SUBIDA DE AUDIO SIN LÍMITE DE TAMAÑO (CHUNKS EN FIRESTORE + RESPALDO LOCAL) =====
+        async function saveAudioWithoutLimit(file, onChunkProgress) {
+            const nowMs = Date.now();
+            // Guardar siempre copia completa en IndexedDB local para reproducción inmediata sin cortes
+            const localAudioId = await idbAdd("audios", {
+                ownerId: currentAccountId,
+                name: file.name,
+                blob: file,
+                createdAt: nowMs
+            });
+
+            try {
+                const dataUrl = await fileToDataURL(file);
+                const chunkSize = 550000; // ~550 KB por fragmento (seguro bajo 1 MB de Firestore)
+                const chunks = [];
+                for (let i = 0; i < dataUrl.length; i += chunkSize) {
+                    chunks.push(dataUrl.slice(i, i + chunkSize));
+                }
+
+                const audioDocRef = await addDoc(getAccountAudiosCol(), {
+                    ownerId: currentAccountId,
+                    name: file.name,
+                    mimeType: file.type || "audio/mpeg",
+                    chunkCount: chunks.length,
+                    audioData: chunks.length === 1 ? chunks[0] : "",
+                    createdAt: serverTimestamp()
+                });
+
+                if (chunks.length > 1) {
+                    for (let i = 0; i < chunks.length; i++) {
+                        await setDoc(doc(getAccountAudioChunksCol(), `${audioDocRef.id}_${i}`), {
+                            ownerId: currentAccountId,
+                            audioId: audioDocRef.id,
+                            index: i,
+                            chunk: chunks[i]
+                        });
+                        if (onChunkProgress) onChunkProgress(Math.round(((i + 1) / chunks.length) * 100));
+                    }
+                } else if (onChunkProgress) {
+                    onChunkProgress(100);
+                }
+            } catch (err) {
+                console.warn("Audio guardado localmente (Firestore rechazó o sin sesión):", err);
+                if (onChunkProgress) onChunkProgress(100);
+            }
+
+            return localAudioId;
+        }
+
+        async function loadRemoteAudiosWithChunks(snapshot) {
+            const chunksSnap = await getDocs(query(getAccountAudioChunksCol(), where("ownerId", "==", currentAccountId)));
+            const chunkMap = new Map();
+            chunksSnap.forEach((cDoc) => {
+                const cd = cDoc.data();
+                if (!chunkMap.has(cd.audioId)) chunkMap.set(cd.audioId, []);
+                chunkMap.get(cd.audioId).push({ index: cd.index || 0, chunk: cd.chunk || "" });
+            });
+
+            const list = [];
+            snapshot.forEach((docSnap) => {
+                const data = docSnap.data();
+                let fullAudioUrl = data.audioData || "";
+                if (!fullAudioUrl && (data.chunkCount || 0) > 0) {
+                    const parts = (chunkMap.get(docSnap.id) || [])
+                        .sort((a, b) => a.index - b.index)
+                        .map(x => x.chunk);
+                    fullAudioUrl = parts.join("");
+                }
+                if (fullAudioUrl) {
+                    list.push({
+                        id: docSnap.id,
+                        name: data.name || "Canción",
+                        url: fullAudioUrl,
+                        createdAt: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0,
+                        isRemote: true
+                    });
+                }
+            });
+            return list;
+        }
+
+        // ===== SUSCRIPCIÓN EN TIEMPO REAL =====
         function subscribeAccountMedia() {
             if (unsubPhotos) { unsubPhotos(); unsubPhotos = null; }
             if (unsubAudios) { unsubAudios(); unsubAudios = null; }
 
-            let remotePhotos = [];
-            let photosLoadedOnce = false;
-
-            const syncPhotosToGalaxy = () => {
-                if (remotePhotos.length > 0) {
-                    usingDemoPhotos = false;
-                    photosList = remotePhotos;
-                } else if (photosLoadedOnce) {
-                    usingDemoPhotos = true;
-                    loadDemoPhotosOnly();
-                }
-                updateAdminUI();
-                buildGalaxyCards();
-            };
+            remotePhotos = [];
+            remoteAudios = [];
+            refreshLocalCacheForAccount();
 
             const qPhotos = query(getAccountPhotosCol(), where("ownerId", "==", currentAccountId));
             unsubPhotos = onSnapshot(qPhotos, (snapshot) => {
                 const items = [];
                 snapshot.forEach((docSnap) => {
                     const data = docSnap.data();
-                    items.push({
-                        id: docSnap.id,
-                        name: data.name || "Recuerdo",
-                        url: data.imageData,
-                        thumbUrl: data.thumbData || data.imageData,
-                        createdAt: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0,
-                        isRemote: true
-                    });
-                });
-                items.sort((a, b) => b.createdAt - a.createdAt);
-                remotePhotos = items;
-                photosLoadedOnce = true;
-                syncPhotosToGalaxy();
-            }, (err) => {
-                console.error("Error leyendo fotos privadas de Firestore:", err);
-                photosLoadedOnce = true;
-                syncPhotosToGalaxy();
-            });
-
-            const qAudios = query(getAccountAudiosCol(), where("ownerId", "==", currentAccountId));
-            unsubAudios = onSnapshot(qAudios, (snapshot) => {
-                const tracks = [];
-                snapshot.forEach((docSnap) => {
-                    const data = docSnap.data();
-                    if (data.audioData) {
-                        tracks.push({
+                    if (data.imageData) {
+                        items.push({
                             id: docSnap.id,
-                            name: data.name || "Canción",
-                            url: data.audioData,
+                            name: data.name || "Recuerdo",
+                            url: data.imageData,
+                            thumbUrl: data.thumbData || data.imageData,
                             createdAt: data.createdAt?.toMillis ? data.createdAt.toMillis() : 0,
                             isRemote: true
                         });
                     }
                 });
-                tracks.sort((a, b) => a.createdAt - b.createdAt);
-                audioList = tracks;
-                if (currentTrackIndex >= audioList.length) currentTrackIndex = 0;
-                updateAdminUI();
+                remotePhotos = items;
+                mergeAndRenderMedia();
             }, (err) => {
-                console.error("Error leyendo canciones privadas de Firestore:", err);
+                console.warn("Firestore fotos no accesible, usando caché local:", err);
+                mergeAndRenderMedia();
+            });
+
+            const qAudios = query(getAccountAudiosCol(), where("ownerId", "==", currentAccountId));
+            unsubAudios = onSnapshot(qAudios, async (snapshot) => {
+                try {
+                    remoteAudios = await loadRemoteAudiosWithChunks(snapshot);
+                } catch (err) {
+                    console.warn("Error reconstruyendo fragmentos de audio:", err);
+                }
+                mergeAndRenderMedia();
+            }, (err) => {
+                console.warn("Firestore audios no accesible, usando caché local:", err);
+                mergeAndRenderMedia();
             });
         }
  
-        /**
-         * Genera tarjetas visuales SVG románticas de ejemplo si aún no se importaron fotos
-         */
         function loadDemoPhotosOnly() {
             const demoThemes = [
                 { title: "Momentos Inolvidables", c1: "#ff758f", c2: "#c9184a" },
@@ -658,16 +786,13 @@
                     id: 'demo-' + idx,
                     name: item.title,
                     url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
-                    isRemote: false
+                    isRemote: false,
+                    isLocal: false
                 };
             });
         }
  
-        /**
-         * ============================================================================
-         * 3. FONDO DE GALAXIA, ESTRELLAS, CORAZONES Y ESTELA DEL CURSOR (CANVAS)
-         * ============================================================================
-         */
+        // ===== CANVAS FONDO Y CURSOR =====
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         const customCursor = document.getElementById('custom-cursor');
@@ -685,7 +810,6 @@
             }, 180);
         });
  
-        // Estrellas de fondo
         const stars = Array.from({ length: 160 }, () => ({
             x: Math.random() * width,
             y: Math.random() * height,
@@ -694,7 +818,6 @@
             speed: Math.random() * 0.015 + 0.005
         }));
  
-        // Corazones flotantes ambientales de la galaxia
         const heartColors = ['#ff4d6d', '#ff758f', '#ffb3c1', '#f72585', '#ffd166', '#fb7185'];
         const ambientHearts = Array.from({ length: 42 }, () => createAmbientHeart());
  
@@ -712,7 +835,6 @@
             };
         }
  
-        // Partículas que suelta el cursor de corazón
         const cursorParticles = [];
  
         function drawHeartShape(context, x, y, size, color, alpha) {
@@ -737,7 +859,6 @@
         function animateCanvas() {
             ctx.clearRect(0, 0, width, height);
  
-            // 1. Dibujar estrellas parpadeantes
             stars.forEach(star => {
                 star.alpha += star.speed;
                 const opacity = 0.3 + Math.abs(Math.sin(star.alpha)) * 0.7;
@@ -747,7 +868,6 @@
                 ctx.fill();
             });
  
-            // 2. Dibujar corazones flotando por la galaxia
             ambientHearts.forEach((h, idx) => {
                 h.y -= h.speedY;
                 h.wobble += h.wobbleSpeed;
@@ -759,7 +879,6 @@
                 drawHeartShape(ctx, h.x, h.y, h.size, h.color, h.alpha);
             });
  
-            // 3. Dibujar estela de mini corazones del cursor
             for (let i = cursorParticles.length - 1; i >= 0; i--) {
                 const p = cursorParticles[i];
                 p.x += p.vx;
@@ -777,7 +896,6 @@
             requestAnimationFrame(animateCanvas);
         }
  
-        // Seguimiento del cursor y generación de mini corazones
         let lastParticleTime = 0;
         window.addEventListener('mousemove', (e) => {
             customCursor.style.left = e.clientX + 'px';
@@ -805,11 +923,7 @@
             customCursor.style.transform = 'translate(-50%, -50%) scale(1)';
         });
  
-        /**
-         * ============================================================================
-         * 4. GALAXIA 3D SIMULADA DE FOTOS (GIRO LIBRE CON INERCIA, PELLIZCO Y ZOOM)
-         * ============================================================================
-         */
+        // ===== GALAXIA 3D =====
         let galaxyCards = [];
         let rotY = 0;
         let rotX = 0.12;
@@ -839,7 +953,6 @@
             const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
             const minSide = Math.min(width, height);
  
-            // Radio adaptativo según dispositivo y cantidad de fotos
             const deviceFactor = isMobile ? 0.56 : isTablet ? 0.52 : 0.48;
             const densityBoost = total > 80 ? 1.38 : total > 30 ? 1.18 : 1.0;
             const radiusBase = minSide * deviceFactor * densityBoost;
@@ -849,7 +962,6 @@
                 const card = document.createElement('div');
                 card.className = 'galaxy-photo-card cursor-pointer';
  
-                // Tamaño adaptativo según móvil, tablet o PC
                 const baseSize = isMobile
                     ? (total > 80 ? 54 : total > 25 ? 72 : 98)
                     : isTablet
@@ -861,7 +973,7 @@
  
                 const displaySrc = photo.thumbUrl || photo.url;
                 card.innerHTML = `
-                    <img src="${displaySrc}" alt="${photo.name}" loading="lazy" decoding="async">
+                    <img src="${displaySrc}" alt="${photo.name}" loading="eager" decoding="async">
                     <div class="photo-heart-badge">
                         <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
@@ -869,7 +981,6 @@
                     </div>
                 `;
  
-                // Coordenadas 3D distribuidas uniformemente en la galaxia multicapa
                 const layerIdx = i % layers;
                 const layerScale = 0.72 + (layerIdx * 0.28);
                 const phi = Math.acos(1 - 2 * (i + 0.5) / total);
@@ -880,7 +991,6 @@
                 const y3d = r * Math.cos(phi) * 0.82;
                 const z3d = r * Math.sin(phi) * Math.sin(theta);
  
-                // Evento clic para ampliar foto (solo si no estaba arrastrando la galaxia)
                 card.addEventListener('click', (e) => {
                     e.stopPropagation();
                     if (dragMovedDistance < 10) {
@@ -894,18 +1004,15 @@
         }
  
         function updateGalaxyLoop() {
-            // Giroscopio libre con inercia: conserva la dirección y fluidez al soltar
             if (!isDraggingGalaxy) {
                 rotY += velY;
                 rotX += velX;
  
-                // Fricción suave que desacelera el impulso hasta dejar un giro ambiental continuo
                 velX *= 0.94;
                 const baseDrift = velY >= 0 ? 0.0016 : -0.0016;
                 velY = velY * 0.95 + baseDrift * 0.05;
             }
  
-            // Suavizado del nivel de zoom
             zoomLevel += (targetZoomLevel - zoomLevel) * 0.12;
  
             const cosY = Math.cos(rotY);
@@ -916,15 +1023,12 @@
             const fov = 750 * zoomLevel;
  
             galaxyCards.forEach(item => {
-                // Rotación libre alrededor del eje Y
                 let x1 = item.x * cosY - item.z * sinY;
                 let z1 = item.z * cosY + item.x * sinY;
  
-                // Rotación libre alrededor del eje X (360° sin bloqueo)
                 let y2 = item.y * cosX - z1 * sinX;
                 let z2 = z1 * cosX + item.y * sinX;
  
-                // Proyección perspectiva permitiendo alejar (desampliar) y acercar libremente
                 const depth = Math.max(80, fov + z2 + 340);
                 const scale = Math.max(0.14, Math.min(2.6, fov / depth));
                 const screenX = x1 * scale;
@@ -941,7 +1045,6 @@
             requestAnimationFrame(updateGalaxyLoop);
         }
  
-        // Interacción de arrastre libre con ratón (sin tracción forzada)
         galaxyStage.addEventListener('mousedown', (e) => {
             isDraggingGalaxy = true;
             dragStartX = e.clientX;
@@ -963,7 +1066,6 @@
             rotY += deltaRotY;
             rotX += deltaRotX;
  
-            // Guardamos la velocidad del gesto para que fluya con inercia al soltar
             velY = deltaRotY * 0.65;
             velX = deltaRotX * 0.65;
  
@@ -975,7 +1077,6 @@
             isDraggingGalaxy = false;
         });
  
-        // Soporte táctil para móviles/tablets: 1 dedo gira libremente, 2 dedos hacen zoom (pellizco)
         galaxyStage.addEventListener('touchstart', (e) => {
             if (e.touches.length === 1) {
                 isDraggingGalaxy = true;
@@ -987,7 +1088,7 @@
                 velY = 0;
             } else if (e.touches.length === 2) {
                 isDraggingGalaxy = false;
-                dragMovedDistance = 100; // Evita abrir fotos al pellizcar
+                dragMovedDistance = 100;
                 initialPinchDistance = Math.hypot(
                     e.touches[0].clientX - e.touches[1].clientX,
                     e.touches[0].clientY - e.touches[1].clientY
@@ -1030,18 +1131,13 @@
             }
         });
  
-        // Zoom suave con la rueda del ratón / trackpad (ampliar y desampliar)
         window.addEventListener('wheel', (e) => {
             if (!isExperienceStarted) return;
             if (!adminModal.classList.contains('hidden') || !lightboxModal.classList.contains('hidden')) return;
             setZoom(targetZoomLevel + e.deltaY * -0.0008);
         }, { passive: true });
  
-        /**
-         * ============================================================================
-         * 5. REPRODUCTOR DE MÚSICA MULTI-PISTA + SINTETIZADOR AMBIENTAL DE RESPALDO
-         * ============================================================================
-         */
+        // ===== REPRODUCTOR DE MÚSICA =====
         let fallbackAudioCtx = null;
         let isPlayingFallback = false;
         let fallbackInterval = null;
@@ -1051,7 +1147,6 @@
                 stopFallbackAmbient();
                 playTrack(currentTrackIndex);
             } else {
-                // Si aún no se importó música, suena una melodía suave generada por Web Audio API
                 startFallbackAmbient();
             }
         }
@@ -1073,7 +1168,6 @@
             });
         }
  
-        // Pasar automáticamente a la siguiente canción al terminar
         audioPlayer.addEventListener('ended', () => {
             playTrack(currentTrackIndex + 1);
         });
@@ -1090,7 +1184,6 @@
             }
         }
  
-        // Melodía ambiental suave por si el usuario prueba sin haber importado MP3 aún
         function startFallbackAmbient() {
             if (isPlayingFallback) return;
             try {
@@ -1123,9 +1216,7 @@
  
                 playNote();
                 fallbackInterval = setInterval(playNote, 1800);
-            } catch (e) {
-                console.log("AudioContext no disponible");
-            }
+            } catch (e) {}
         }
  
         function stopFallbackAmbient() {
@@ -1162,24 +1253,16 @@
             }
         });
  
-        /**
-         * ============================================================================
-         * 6. TRANSICIÓN INICIO -> GALAXIA
-         * ============================================================================
-         */
+        // ===== TRANSICIÓN =====
         startHeartBtn.addEventListener('click', () => {
             isExperienceStarted = true;
- 
-            // Desvanecer pantalla inicial con zoom suave
             introScreen.style.opacity = '0';
             introScreen.style.transform = 'scale(1.15)';
             introScreen.style.pointerEvents = 'none';
  
-            // Mostrar galaxia
             galaxyExperience.classList.remove('pointer-events-none');
             galaxyExperience.style.opacity = '1';
  
-            // Iniciar música
             startMusicPlayback();
         });
  
@@ -1193,11 +1276,7 @@
             introScreen.style.pointerEvents = 'auto';
         });
  
-        /**
-         * ============================================================================
-         * 7. VISOR DE FOTO AMPLIADA (LIGHTBOX)
-         * ============================================================================
-         */
+        // ===== LIGHTBOX =====
         const lightboxModal = document.getElementById('lightbox-modal');
         const lightboxImg = document.getElementById('lightbox-img');
         const lightboxCounter = document.getElementById('lightbox-counter');
@@ -1231,7 +1310,6 @@
             if (e.target === lightboxModal) closeLightbox();
         });
  
-        // Navegación con teclado en el visor
         window.addEventListener('keydown', (e) => {
             if (!lightboxModal.classList.contains('hidden')) {
                 if (e.key === 'Escape') closeLightbox();
@@ -1240,11 +1318,7 @@
             }
         });
  
-        /**
-         * ============================================================================
-         * 8. ACCESO SECRETO ("SELEMO") Y GESTIÓN PRIVADA EN FIRESTORE
-         * ============================================================================
-         */
+        // ===== PANEL SECRETO ("SELEMO") =====
         const keyModal = document.getElementById('key-modal');
         const adminModal = document.getElementById('admin-modal');
         const secretKeyInput = document.getElementById('secret-key-input');
@@ -1285,6 +1359,7 @@
         function closeAdminModal() {
             adminModal.classList.add('hidden');
             adminModal.classList.remove('flex');
+            buildGalaxyCards();
         }
  
         document.getElementById('close-admin-modal').addEventListener('click', closeAdminModal);
@@ -1301,7 +1376,7 @@
             subscribeAccountMedia();
         });
  
-        // Importar múltiples fotos privadas a Firestore
+        // Importar fotos (se muestran al instante en local y se sincronizan con Firestore)
         document.getElementById('photo-file-input').addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             if (!files.length) return;
@@ -1316,95 +1391,130 @@
             for (let idx = 0; idx < files.length; idx++) {
                 const file = files[idx];
                 const pct = Math.round(((idx + 1) / files.length) * 100);
-                progressText.textContent = `Subiendo foto ${idx + 1} de ${files.length}...`;
+                progressText.textContent = `Guardando foto ${idx + 1} de ${files.length}...`;
                 progressPercent.textContent = `${pct}%`;
                 progressBar.style.width = `${pct}%`;
 
                 try {
-                    const imageData = await compressImageToDataURL(file, 900, 0.72);
-                    const thumbData = await compressImageToDataURL(file, 260, 0.75);
-                    await addDoc(getAccountPhotosCol(), {
+                    const imageData = await compressImageToDataURL(file, 780, 0.65);
+                    const thumbData = await compressImageToDataURL(file, 240, 0.7);
+                    const nowMs = Date.now() + idx;
+
+                    // Guardar en caché local para que siempre aparezca al instante
+                    await idbAdd("photos", {
                         ownerId: currentAccountId,
                         name: file.name,
-                        imageData,
-                        thumbData,
-                        createdAt: serverTimestamp()
+                        url: imageData,
+                        thumbUrl: thumbData,
+                        createdAt: nowMs
                     });
+
+                    // Intentar guardar también en Firestore si cabe (< 920000 chars)
+                    if (imageData.length < 920000) {
+                        try {
+                            await addDoc(getAccountPhotosCol(), {
+                                ownerId: currentAccountId,
+                                name: file.name,
+                                imageData,
+                                thumbData,
+                                createdAt: serverTimestamp()
+                            });
+                        } catch (fsErr) {
+                            console.warn("Foto guardada localmente (Firestore sin permiso o lleno):", fsErr);
+                        }
+                    }
                 } catch (err) {
-                    console.error("Error subiendo foto a Firestore:", err);
+                    console.error("Error procesando foto:", err);
                 }
             }
  
             e.target.value = '';
+            await refreshLocalCacheForAccount();
+
             setTimeout(() => {
                 progressContainer.classList.add('hidden');
                 progressBar.style.width = '0%';
-            }, 600);
+            }, 500);
         });
  
-        // Importar archivos de música privados a Firestore (recomendado archivos ligeros < 700 KB por límite de documento)
+        // Importar música SIN LÍMITE de tamaño
         document.getElementById('audio-file-input').addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             if (!files.length) return;
- 
-            for (const file of files) {
-                if (file.size > 750 * 1024) {
-                    alert(`"${file.name}" pesa más de 750 KB y Firestore limita el tamaño por documento. Usa un clip ligero o formato comprimido.`);
-                    continue;
-                }
-                try {
-                    const audioData = await fileToDataURL(file);
-                    await addDoc(getAccountAudiosCol(), {
-                        ownerId: currentAccountId,
-                        name: file.name,
-                        audioData,
-                        createdAt: serverTimestamp()
-                    });
-                } catch (err) {
-                    console.error("Error subiendo canción a Firestore:", err);
-                }
+
+            const audioProgWrap = document.getElementById('audio-progress-container');
+            const audioProgBar = document.getElementById('audio-progress-bar');
+            const audioProgText = document.getElementById('audio-progress-text');
+            const audioProgPct = document.getElementById('audio-progress-percent');
+            audioProgWrap.classList.remove('hidden');
+
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                audioProgText.textContent = `Importando ${file.name} (${i + 1}/${files.length})...`;
+                await saveAudioWithoutLimit(file, (chunkPct) => {
+                    const overall = Math.round(((i + chunkPct / 100) / files.length) * 100);
+                    audioProgBar.style.width = `${overall}%`;
+                    audioProgPct.textContent = `${overall}%`;
+                });
             }
 
             e.target.value = '';
+            await refreshLocalCacheForAccount();
+
+            setTimeout(() => {
+                audioProgWrap.classList.add('hidden');
+                audioProgBar.style.width = '0%';
+            }, 500);
+
             if (isExperienceStarted && audioList.length > 0) {
                 startMusicPlayback();
             }
         });
  
-        // Vaciar fotos privadas de la cuenta actual
         document.getElementById('clear-photos-btn').addEventListener('click', async () => {
-            const snap = await getDocs(query(getAccountPhotosCol(), where("ownerId", "==", currentAccountId)));
-            const batch = writeBatch(db);
-            snap.forEach((d) => batch.delete(d.ref));
-            await batch.commit();
+            await idbClearOwner("photos", currentAccountId);
+            try {
+                const snap = await getDocs(query(getAccountPhotosCol(), where("ownerId", "==", currentAccountId)));
+                const batch = writeBatch(db);
+                snap.forEach((d) => batch.delete(d.ref));
+                await batch.commit();
+            } catch (_) {}
+            remotePhotos = [];
+            await refreshLocalCacheForAccount();
         });
  
-        // Vaciar canciones privadas de la cuenta actual
         document.getElementById('clear-audio-btn').addEventListener('click', async () => {
-            const snap = await getDocs(query(getAccountAudiosCol(), where("ownerId", "==", currentAccountId)));
-            const batch = writeBatch(db);
-            snap.forEach((d) => batch.delete(d.ref));
-            await batch.commit();
+            await idbClearOwner("audios", currentAccountId);
+            try {
+                const snap = await getDocs(query(getAccountAudiosCol(), where("ownerId", "==", currentAccountId)));
+                const batch = writeBatch(db);
+                snap.forEach((d) => batch.delete(d.ref));
+                await batch.commit();
+
+                const chSnap = await getDocs(query(getAccountAudioChunksCol(), where("ownerId", "==", currentAccountId)));
+                const chBatch = writeBatch(db);
+                chSnap.forEach((d) => chBatch.delete(d.ref));
+                await chBatch.commit();
+            } catch (_) {}
+            remoteAudios = [];
             audioPlayer.pause();
             audioPlayer.src = '';
+            await refreshLocalCacheForAccount();
         });
  
-        // Cargar demo visual local
         document.getElementById('load-demo-btn').addEventListener('click', () => {
-            usingDemoPhotos = true;
             loadDemoPhotosOnly();
             updateAdminUI();
             buildGalaxyCards();
         });
  
         function updateAdminUI() {
-            const realPhotos = photosList.filter(p => p.isRemote);
+            const realPhotos = photosList.filter(p => p.isRemote || p.isLocal);
             document.getElementById('photo-count-badge').textContent =
                 realPhotos.length > 0 ? `${realPhotos.length} fotos en tu cuenta` : `${photosList.length} de ejemplo`;
  
             document.getElementById('audio-count-badge').textContent = `${audioList.length} canciones`;
  
-            // Renderizar miniaturas con botón para borrar individualmente en Firestore
             const previewContainer = document.getElementById('admin-photo-preview');
             previewContainer.innerHTML = '';
             photosList.forEach(photo => {
@@ -1413,18 +1523,25 @@
  
                 const img = document.createElement('img');
                 img.src = photo.thumbUrl || photo.url;
-                img.loading = 'lazy';
+                img.loading = 'eager';
                 img.className = 'w-full h-full object-cover rounded-lg border border-rose-500/30';
                 wrapper.appendChild(img);
  
-                if (photo.isRemote) {
+                if (photo.isRemote || photo.isLocal) {
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
-                    delBtn.title = 'Eliminar foto de tu cuenta';
+                    delBtn.title = 'Eliminar foto';
                     delBtn.textContent = '✕';
                     delBtn.className = 'absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition';
                     delBtn.onclick = async () => {
-                        await deleteDoc(doc(db, "amor_accounts", currentAccountId, "photos", photo.id));
+                        if (photo.isLocal && photo.localId != null) {
+                            await idbDelete("photos", photo.localId);
+                        }
+                        if (photo.isRemote) {
+                            try { await deleteDoc(doc(db, "amor_accounts", currentAccountId, "photos", photo.id)); } catch (_) {}
+                            remotePhotos = remotePhotos.filter(x => x.id !== photo.id);
+                        }
+                        await refreshLocalCacheForAccount();
                     };
                     wrapper.appendChild(delBtn);
                 }
@@ -1432,7 +1549,6 @@
                 previewContainer.appendChild(wrapper);
             });
  
-            // Renderizar lista de canciones de la cuenta con opción de eliminar
             const audioListEl = document.getElementById('admin-audio-list');
             audioListEl.innerHTML = '';
             if (audioList.length === 0) {
@@ -1453,7 +1569,20 @@
                     delTrackBtn.textContent = '✕';
                     delTrackBtn.className = 'text-rose-300/60 hover:text-rose-400 text-xs px-1 shrink-0';
                     delTrackBtn.onclick = async () => {
-                        await deleteDoc(doc(db, "amor_accounts", currentAccountId, "audios", track.id));
+                        if (track.isLocal && track.localId != null) {
+                            await idbDelete("audios", track.localId);
+                        }
+                        if (track.isRemote) {
+                            try {
+                                await deleteDoc(doc(db, "amor_accounts", currentAccountId, "audios", track.id));
+                                const chSnap = await getDocs(query(getAccountAudioChunksCol(), where("audioId", "==", track.id)));
+                                const batch = writeBatch(db);
+                                chSnap.forEach(d => batch.delete(d.ref));
+                                await batch.commit();
+                            } catch (_) {}
+                            remoteAudios = remoteAudios.filter(x => x.id !== track.id);
+                        }
+                        await refreshLocalCacheForAccount();
                     };
                     li.appendChild(delTrackBtn);
  
@@ -1462,11 +1591,6 @@
             }
         }
  
-        /**
-         * ============================================================================
-         * 9. INICIALIZACIÓN AL CARGAR LA VENTANA
-         * ============================================================================
-         */
         function applyDetectedAccount(authUser) {
             if (authUser && authUser.uid) {
                 currentAccountId = sanitizeAccountKey(authUser.uid);
