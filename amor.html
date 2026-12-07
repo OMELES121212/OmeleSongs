@@ -281,7 +281,7 @@
                             0 fotos
                         </span>
                     </div>
-                    <p class="text-xs text-rose-200/60 mb-3">Importa las fotos que quieras; se optimizan y se muestran al instante en la galaxia.</p>
+                    <p class="text-xs text-rose-200/60 mb-3">Importa las fotos que quieras; se optimizan y se sincronizan con tu cuenta.</p>
                     <div class="flex flex-wrap gap-2">
                         <label class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition shadow">
                             + Importar Fotos
@@ -425,7 +425,6 @@
         const adminAccountLabel = document.getElementById('admin-account-label');
         const accountIdInput = document.getElementById('account-id-input');
 
-        // ===== INDEXEDDB LOCAL DE RESPALDO SIN LÍMITE =====
         let idb = null;
         function openIDB() {
             return new Promise((resolve) => {
@@ -530,7 +529,6 @@
             buildGalaxyCards();
         }
 
-        // ===== DETECCIÓN DE CUENTA =====
         function sanitizeAccountKey(raw) {
             return String(raw || "")
                 .trim()
@@ -587,8 +585,7 @@
             return collection(db, "amor_accounts", currentAccountId, "audio_chunks");
         }
 
-        // ===== COMPRESIÓN DE FOTOS =====
-        function compressImageToDataURL(file, maxDim = 800, quality = 0.68) {
+        function compressImageToDataURL(file, maxDim = 720, quality = 0.65) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 const tempUrl = URL.createObjectURL(file);
@@ -629,10 +626,8 @@
             });
         }
 
-        // ===== SUBIDA DE AUDIO SIN LÍMITE DE TAMAÑO (CHUNKS EN FIRESTORE + RESPALDO LOCAL) =====
         async function saveAudioWithoutLimit(file, onChunkProgress) {
             const nowMs = Date.now();
-            // Guardar siempre copia completa en IndexedDB local para reproducción inmediata sin cortes
             const localAudioId = await idbAdd("audios", {
                 ownerId: currentAccountId,
                 name: file.name,
@@ -642,7 +637,7 @@
 
             try {
                 const dataUrl = await fileToDataURL(file);
-                const chunkSize = 550000; // ~550 KB por fragmento (seguro bajo 1 MB de Firestore)
+                const chunkSize = 550000;
                 const chunks = [];
                 for (let i = 0; i < dataUrl.length; i += chunkSize) {
                     chunks.push(dataUrl.slice(i, i + chunkSize));
@@ -671,7 +666,7 @@
                     onChunkProgress(100);
                 }
             } catch (err) {
-                console.warn("Audio guardado localmente (Firestore rechazó o sin sesión):", err);
+                console.warn("Audio guardado localmente:", err);
                 if (onChunkProgress) onChunkProgress(100);
             }
 
@@ -710,7 +705,6 @@
             return list;
         }
 
-        // ===== SUSCRIPCIÓN EN TIEMPO REAL =====
         function subscribeAccountMedia() {
             if (unsubPhotos) { unsubPhotos(); unsubPhotos = null; }
             if (unsubAudios) { unsubAudios(); unsubAudios = null; }
@@ -792,7 +786,6 @@
             });
         }
  
-        // ===== CANVAS FONDO Y CURSOR =====
         const canvas = document.getElementById('bg-canvas');
         const ctx = canvas.getContext('2d');
         const customCursor = document.getElementById('custom-cursor');
@@ -923,7 +916,6 @@
             customCursor.style.transform = 'translate(-50%, -50%) scale(1)';
         });
  
-        // ===== GALAXIA 3D =====
         let galaxyCards = [];
         let rotY = 0;
         let rotX = 0.12;
@@ -1137,7 +1129,6 @@
             setZoom(targetZoomLevel + e.deltaY * -0.0008);
         }, { passive: true });
  
-        // ===== REPRODUCTOR DE MÚSICA =====
         let fallbackAudioCtx = null;
         let isPlayingFallback = false;
         let fallbackInterval = null;
@@ -1253,7 +1244,6 @@
             }
         });
  
-        // ===== TRANSICIÓN =====
         startHeartBtn.addEventListener('click', () => {
             isExperienceStarted = true;
             introScreen.style.opacity = '0';
@@ -1276,7 +1266,6 @@
             introScreen.style.pointerEvents = 'auto';
         });
  
-        // ===== LIGHTBOX =====
         const lightboxModal = document.getElementById('lightbox-modal');
         const lightboxImg = document.getElementById('lightbox-img');
         const lightboxCounter = document.getElementById('lightbox-counter');
@@ -1318,7 +1307,6 @@
             }
         });
  
-        // ===== PANEL SECRETO ("SELEMO") =====
         const keyModal = document.getElementById('key-modal');
         const adminModal = document.getElementById('admin-modal');
         const secretKeyInput = document.getElementById('secret-key-input');
@@ -1376,7 +1364,6 @@
             subscribeAccountMedia();
         });
  
-        // Importar fotos (se muestran al instante en local y se sincronizan con Firestore)
         document.getElementById('photo-file-input').addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             if (!files.length) return;
@@ -1391,16 +1378,32 @@
             for (let idx = 0; idx < files.length; idx++) {
                 const file = files[idx];
                 const pct = Math.round(((idx + 1) / files.length) * 100);
-                progressText.textContent = `Guardando foto ${idx + 1} de ${files.length}...`;
+                progressText.textContent = `Subiendo foto ${idx + 1} de ${files.length}...`;
                 progressPercent.textContent = `${pct}%`;
                 progressBar.style.width = `${pct}%`;
 
                 try {
-                    const imageData = await compressImageToDataURL(file, 780, 0.65);
-                    const thumbData = await compressImageToDataURL(file, 240, 0.7);
+                    let quality = 0.65;
+                    let maxDim = 720;
+                    let imageData = await compressImageToDataURL(file, maxDim, quality);
+
+                    while (imageData.length > 900000 && quality > 0.25) {
+                        quality -= 0.1;
+                        maxDim = Math.max(480, maxDim - 100);
+                        imageData = await compressImageToDataURL(file, maxDim, quality);
+                    }
+
+                    const thumbData = await compressImageToDataURL(file, 220, 0.65);
                     const nowMs = Date.now() + idx;
 
-                    // Guardar en caché local para que siempre aparezca al instante
+                    await addDoc(getAccountPhotosCol(), {
+                        ownerId: currentAccountId,
+                        name: file.name,
+                        imageData,
+                        thumbData,
+                        createdAt: serverTimestamp()
+                    });
+
                     await idbAdd("photos", {
                         ownerId: currentAccountId,
                         name: file.name,
@@ -1408,23 +1411,9 @@
                         thumbUrl: thumbData,
                         createdAt: nowMs
                     });
-
-                    // Intentar guardar también en Firestore si cabe (< 920000 chars)
-                    if (imageData.length < 920000) {
-                        try {
-                            await addDoc(getAccountPhotosCol(), {
-                                ownerId: currentAccountId,
-                                name: file.name,
-                                imageData,
-                                thumbData,
-                                createdAt: serverTimestamp()
-                            });
-                        } catch (fsErr) {
-                            console.warn("Foto guardada localmente (Firestore sin permiso o lleno):", fsErr);
-                        }
-                    }
                 } catch (err) {
-                    console.error("Error procesando foto:", err);
+                    console.error("Error subiendo foto a Firestore:", err);
+                    alert(`No se pudo subir "${file.name}" a Firestore: ${err.message || err.code}`);
                 }
             }
  
@@ -1437,7 +1426,6 @@
             }, 500);
         });
  
-        // Importar música SIN LÍMITE de tamaño
         document.getElementById('audio-file-input').addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             if (!files.length) return;
