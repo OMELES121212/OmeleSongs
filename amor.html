@@ -186,7 +186,7 @@
             Sube el volumen y prepárate para viajar por nuestros recuerdos
         </p>
         <p id="account-badge-intro" class="mt-2 text-[11px] text-rose-300/75 bg-white/5 border border-rose-500/25 rounded-full px-3 py-1">
-            Cuenta privada: cargando...
+            Cuenta privada: conectando...
         </p>
     </div>
  
@@ -259,15 +259,11 @@
             <div class="overflow-y-auto space-y-5 pr-1 flex-1">
                 <div class="bg-black/40 border border-rose-500/25 rounded-2xl p-3.5">
                     <label for="account-id-input" class="block text-xs font-semibold text-rose-100 mb-1.5">
-                        Cuenta activa (cada cuenta tiene sus propias fotos)
+                        UID / Cuenta conectada (sincronizada entre PC y móvil)
                     </label>
                     <div class="flex gap-2">
-                        <input id="account-id-input" type="text" placeholder="Ej: tu_usuario o correo"
-                               class="flex-1 bg-black/60 border border-rose-500/30 focus:border-rose-400 rounded-xl px-3 py-2 text-xs sm:text-sm text-white outline-none">
-                        <button id="apply-account-btn" type="button"
-                                class="px-3.5 py-2 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 text-rose-100 text-xs font-semibold transition shrink-0">
-                            Cambiar cuenta
-                        </button>
+                        <input id="account-id-input" type="text" readonly
+                               class="flex-1 bg-black/60 border border-rose-500/30 rounded-xl px-3 py-2 text-xs sm:text-sm text-rose-200 outline-none">
                     </div>
                 </div>
 
@@ -281,7 +277,7 @@
                             0 fotos
                         </span>
                     </div>
-                    <p class="text-xs text-rose-200/60 mb-3">Importa las fotos que quieras; se optimizan y se sincronizan con tu cuenta.</p>
+                    <p class="text-xs text-rose-200/60 mb-3">Importa las fotos que quieras; se optimizan y se sincronizan en la nube con tu cuenta.</p>
                     <div class="flex flex-wrap gap-2">
                         <label class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition shadow">
                             + Importar Fotos
@@ -400,8 +396,8 @@
         const db = getFirestore(app);
         const auth = getAuth(app);
 
-        let currentAccountId = "cuenta_privada_default";
-        let currentAccountLabel = "Cuenta por defecto";
+        let currentAccountId = "";
+        let currentAccountLabel = "Conectando...";
         let unsubPhotos = null;
         let unsubAudios = null;
 
@@ -453,7 +449,7 @@
 
         async function idbGetByOwner(storeName, ownerId) {
             const d = await openIDB();
-            if (!d) return [];
+            if (!d || !ownerId) return [];
             return new Promise((resolve) => {
                 const tx = d.transaction([storeName], "readonly");
                 const r = tx.objectStore(storeName).getAll();
@@ -479,6 +475,7 @@
         }
 
         async function refreshLocalCacheForAccount() {
+            if (!currentAccountId) return;
             const pRows = await idbGetByOwner("photos", currentAccountId);
             localPhotos = pRows.map(p => ({
                 id: "local_p_" + p.id,
@@ -507,7 +504,8 @@
             const combinedPhotos = [...remotePhotos, ...localPhotos];
             const uniquePhotosMap = new Map();
             for (const p of combinedPhotos) {
-                if (!uniquePhotosMap.has(p.id)) uniquePhotosMap.set(p.id, p);
+                const key = p.isRemote ? p.id : (p.name + "_" + p.createdAt);
+                if (!uniquePhotosMap.has(key)) uniquePhotosMap.set(key, p);
             }
             const allPhotos = Array.from(uniquePhotosMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
@@ -520,7 +518,8 @@
             const combinedAudios = [...remoteAudios, ...localAudios];
             const uniqueAudiosMap = new Map();
             for (const a of combinedAudios) {
-                if (!uniqueAudiosMap.has(a.id)) uniqueAudiosMap.set(a.id, a);
+                const key = a.isRemote ? a.id : (a.name + "_" + a.createdAt);
+                if (!uniqueAudiosMap.has(key)) uniqueAudiosMap.set(key, a);
             }
             audioList = Array.from(uniqueAudiosMap.values()).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
             if (currentTrackIndex >= audioList.length) currentTrackIndex = 0;
@@ -529,48 +528,16 @@
             buildGalaxyCards();
         }
 
-        function sanitizeAccountKey(raw) {
-            return String(raw || "")
-                .trim()
-                .toLowerCase()
-                .replace(/[^a-z0-9._@-]/g, "_")
-                .slice(0, 80);
-        }
-
-        function extractAccountFromStorage() {
-            const override = sanitizeAccountKey(localStorage.getItem("omelesongs_amor_account") || "");
-            if (override) return { id: override, label: override };
-
-            const candidateKeys = [
-                "currentUser", "user", "activeUser", "loggedUser",
-                "omeles_user", "omelesongs_user", "sessionUser", "uid", "username"
-            ];
-
-            for (const key of candidateKeys) {
-                for (const store of [sessionStorage, localStorage]) {
-                    try {
-                        const raw = store.getItem(key);
-                        if (!raw) continue;
-                        if (raw.startsWith("{")) {
-                            const parsed = JSON.parse(raw);
-                            const candidate = parsed.uid || parsed.id || parsed.username || parsed.user || parsed.email || parsed.name;
-                            const clean = sanitizeAccountKey(candidate);
-                            if (clean) return { id: clean, label: String(candidate) };
-                        } else {
-                            const clean = sanitizeAccountKey(raw);
-                            if (clean) return { id: clean, label: raw };
-                        }
-                    } catch (_) {}
-                }
-            }
-
-            return { id: "cuenta_privada_default", label: "Cuenta por defecto" };
-        }
-
         function refreshAccountUI() {
-            accountBadgeIntro.textContent = `Cuenta privada: ${currentAccountLabel}`;
-            adminAccountLabel.textContent = `Espacio privado de: ${currentAccountLabel} (ID: ${currentAccountId})`;
-            accountIdInput.value = currentAccountLabel;
+            if (!currentAccountId) {
+                accountBadgeIntro.textContent = "Inicia sesión en index.html primero";
+                adminAccountLabel.textContent = "Sin sesión de Firebase activa";
+                accountIdInput.value = "No conectado";
+                return;
+            }
+            accountBadgeIntro.textContent = `Cuenta conectada: ${currentAccountLabel}`;
+            adminAccountLabel.textContent = `UID: ${currentAccountId}`;
+            accountIdInput.value = `${currentAccountLabel} (${currentAccountId})`;
         }
 
         function getAccountPhotosCol() {
@@ -627,54 +594,48 @@
         }
 
         async function saveAudioWithoutLimit(file, onChunkProgress) {
-            const nowMs = Date.now();
-            const localAudioId = await idbAdd("audios", {
-                ownerId: currentAccountId,
-                name: file.name,
-                blob: file,
-                createdAt: nowMs
-            });
+            if (!auth.currentUser) {
+                alert("No hay sesión iniciada. Entra primero desde index.html con tu cuenta.");
+                return null;
+            }
+            const uid = auth.currentUser.uid;
+            currentAccountId = uid;
 
-            try {
-                const dataUrl = await fileToDataURL(file);
-                const chunkSize = 550000;
-                const chunks = [];
-                for (let i = 0; i < dataUrl.length; i += chunkSize) {
-                    chunks.push(dataUrl.slice(i, i + chunkSize));
-                }
-
-                const audioDocRef = await addDoc(getAccountAudiosCol(), {
-                    ownerId: currentAccountId,
-                    name: file.name,
-                    mimeType: file.type || "audio/mpeg",
-                    chunkCount: chunks.length,
-                    audioData: chunks.length === 1 ? chunks[0] : "",
-                    createdAt: serverTimestamp()
-                });
-
-                if (chunks.length > 1) {
-                    for (let i = 0; i < chunks.length; i++) {
-                        await setDoc(doc(getAccountAudioChunksCol(), `${audioDocRef.id}_${i}`), {
-                            ownerId: currentAccountId,
-                            audioId: audioDocRef.id,
-                            index: i,
-                            chunk: chunks[i]
-                        });
-                        if (onChunkProgress) onChunkProgress(Math.round(((i + 1) / chunks.length) * 100));
-                    }
-                } else if (onChunkProgress) {
-                    onChunkProgress(100);
-                }
-            } catch (err) {
-                console.warn("Audio guardado localmente:", err);
-                if (onChunkProgress) onChunkProgress(100);
+            const dataUrl = await fileToDataURL(file);
+            const chunkSize = 550000;
+            const chunks = [];
+            for (let i = 0; i < dataUrl.length; i += chunkSize) {
+                chunks.push(dataUrl.slice(i, i + chunkSize));
             }
 
-            return localAudioId;
+            const audioDocRef = await addDoc(getAccountAudiosCol(), {
+                ownerId: uid,
+                name: file.name,
+                mimeType: file.type || "audio/mpeg",
+                chunkCount: chunks.length,
+                audioData: chunks.length === 1 ? chunks[0] : "",
+                createdAt: serverTimestamp()
+            });
+
+            if (chunks.length > 1) {
+                for (let i = 0; i < chunks.length; i++) {
+                    await setDoc(doc(getAccountAudioChunksCol(), `${audioDocRef.id}_${i}`), {
+                        ownerId: uid,
+                        audioId: audioDocRef.id,
+                        index: i,
+                        chunk: chunks[i]
+                    });
+                    if (onChunkProgress) onChunkProgress(Math.round(((i + 1) / chunks.length) * 100));
+                }
+            } else if (onChunkProgress) {
+                onChunkProgress(100);
+            }
+
+            return audioDocRef.id;
         }
 
         async function loadRemoteAudiosWithChunks(snapshot) {
-            const chunksSnap = await getDocs(query(getAccountAudioChunksCol(), where("ownerId", "==", currentAccountId)));
+            const chunksSnap = await getDocs(getAccountAudioChunksCol());
             const chunkMap = new Map();
             chunksSnap.forEach((cDoc) => {
                 const cd = cDoc.data();
@@ -711,10 +672,17 @@
 
             remotePhotos = [];
             remoteAudios = [];
+
+            if (!currentAccountId) {
+                loadDemoPhotosOnly();
+                updateAdminUI();
+                buildGalaxyCards();
+                return;
+            }
+
             refreshLocalCacheForAccount();
 
-            const qPhotos = query(getAccountPhotosCol(), where("ownerId", "==", currentAccountId));
-            unsubPhotos = onSnapshot(qPhotos, (snapshot) => {
+            unsubPhotos = onSnapshot(getAccountPhotosCol(), (snapshot) => {
                 const items = [];
                 snapshot.forEach((docSnap) => {
                     const data = docSnap.data();
@@ -732,21 +700,18 @@
                 remotePhotos = items;
                 mergeAndRenderMedia();
             }, (err) => {
-                console.warn("Firestore fotos no accesible, usando caché local:", err);
-                mergeAndRenderMedia();
+                console.error("Error leyendo fotos de Firestore:", err);
             });
 
-            const qAudios = query(getAccountAudiosCol(), where("ownerId", "==", currentAccountId));
-            unsubAudios = onSnapshot(qAudios, async (snapshot) => {
+            unsubAudios = onSnapshot(getAccountAudiosCol(), async (snapshot) => {
                 try {
                     remoteAudios = await loadRemoteAudiosWithChunks(snapshot);
                 } catch (err) {
-                    console.warn("Error reconstruyendo fragmentos de audio:", err);
+                    console.error("Error leyendo audios de Firestore:", err);
                 }
                 mergeAndRenderMedia();
             }, (err) => {
-                console.warn("Firestore audios no accesible, usando caché local:", err);
-                mergeAndRenderMedia();
+                console.error("Error suscribiendo audios de Firestore:", err);
             });
         }
  
@@ -1352,21 +1317,18 @@
  
         document.getElementById('close-admin-modal').addEventListener('click', closeAdminModal);
         document.getElementById('save-and-close-admin').addEventListener('click', closeAdminModal);
-
-        document.getElementById('apply-account-btn').addEventListener('click', () => {
-            const typed = accountIdInput.value.trim();
-            const clean = sanitizeAccountKey(typed);
-            if (!clean) return;
-            localStorage.setItem("omelesongs_amor_account", clean);
-            currentAccountId = clean;
-            currentAccountLabel = typed;
-            refreshAccountUI();
-            subscribeAccountMedia();
-        });
  
         document.getElementById('photo-file-input').addEventListener('change', async (e) => {
             const files = Array.from(e.target.files);
             if (!files.length) return;
+
+            if (!auth.currentUser) {
+                alert("Debes iniciar sesión primero en index.html para subir fotos a la nube.");
+                e.target.value = '';
+                return;
+            }
+            const uid = auth.currentUser.uid;
+            currentAccountId = uid;
  
             const progressContainer = document.getElementById('import-progress-container');
             const progressBar = document.getElementById('import-progress-bar');
@@ -1394,22 +1356,13 @@
                     }
 
                     const thumbData = await compressImageToDataURL(file, 220, 0.65);
-                    const nowMs = Date.now() + idx;
 
                     await addDoc(getAccountPhotosCol(), {
-                        ownerId: currentAccountId,
+                        ownerId: uid,
                         name: file.name,
                         imageData,
                         thumbData,
                         createdAt: serverTimestamp()
-                    });
-
-                    await idbAdd("photos", {
-                        ownerId: currentAccountId,
-                        name: file.name,
-                        url: imageData,
-                        thumbUrl: thumbData,
-                        createdAt: nowMs
                     });
                 } catch (err) {
                     console.error("Error subiendo foto a Firestore:", err);
@@ -1418,7 +1371,6 @@
             }
  
             e.target.value = '';
-            await refreshLocalCacheForAccount();
 
             setTimeout(() => {
                 progressContainer.classList.add('hidden');
@@ -1430,6 +1382,12 @@
             const files = Array.from(e.target.files);
             if (!files.length) return;
 
+            if (!auth.currentUser) {
+                alert("Debes iniciar sesión primero en index.html para subir música a la nube.");
+                e.target.value = '';
+                return;
+            }
+
             const audioProgWrap = document.getElementById('audio-progress-container');
             const audioProgBar = document.getElementById('audio-progress-bar');
             const audioProgText = document.getElementById('audio-progress-text');
@@ -1439,15 +1397,19 @@
             for (let i = 0; i < files.length; i++) {
                 const file = files[i];
                 audioProgText.textContent = `Importando ${file.name} (${i + 1}/${files.length})...`;
-                await saveAudioWithoutLimit(file, (chunkPct) => {
-                    const overall = Math.round(((i + chunkPct / 100) / files.length) * 100);
-                    audioProgBar.style.width = `${overall}%`;
-                    audioProgPct.textContent = `${overall}%`;
-                });
+                try {
+                    await saveAudioWithoutLimit(file, (chunkPct) => {
+                        const overall = Math.round(((i + chunkPct / 100) / files.length) * 100);
+                        audioProgBar.style.width = `${overall}%`;
+                        audioProgPct.textContent = `${overall}%`;
+                    });
+                } catch (err) {
+                    console.error("Error subiendo canción:", err);
+                    alert(`No se pudo subir "${file.name}": ${err.message || err.code}`);
+                }
             }
 
             e.target.value = '';
-            await refreshLocalCacheForAccount();
 
             setTimeout(() => {
                 audioProgWrap.classList.add('hidden');
@@ -1460,30 +1422,36 @@
         });
  
         document.getElementById('clear-photos-btn').addEventListener('click', async () => {
+            if (!currentAccountId) return;
             await idbClearOwner("photos", currentAccountId);
             try {
-                const snap = await getDocs(query(getAccountPhotosCol(), where("ownerId", "==", currentAccountId)));
+                const snap = await getDocs(getAccountPhotosCol());
                 const batch = writeBatch(db);
                 snap.forEach((d) => batch.delete(d.ref));
                 await batch.commit();
-            } catch (_) {}
+            } catch (err) {
+                alert("Error al vaciar fotos: " + (err.message || err.code));
+            }
             remotePhotos = [];
             await refreshLocalCacheForAccount();
         });
  
         document.getElementById('clear-audio-btn').addEventListener('click', async () => {
+            if (!currentAccountId) return;
             await idbClearOwner("audios", currentAccountId);
             try {
-                const snap = await getDocs(query(getAccountAudiosCol(), where("ownerId", "==", currentAccountId)));
+                const snap = await getDocs(getAccountAudiosCol());
                 const batch = writeBatch(db);
                 snap.forEach((d) => batch.delete(d.ref));
                 await batch.commit();
 
-                const chSnap = await getDocs(query(getAccountAudioChunksCol(), where("ownerId", "==", currentAccountId)));
+                const chSnap = await getDocs(getAccountAudioChunksCol());
                 const chBatch = writeBatch(db);
                 chSnap.forEach((d) => chBatch.delete(d.ref));
                 await chBatch.commit();
-            } catch (_) {}
+            } catch (err) {
+                alert("Error al vaciar música: " + (err.message || err.code));
+            }
             remoteAudios = [];
             audioPlayer.pause();
             audioPlayer.src = '';
@@ -1525,7 +1493,7 @@
                         if (photo.isLocal && photo.localId != null) {
                             await idbDelete("photos", photo.localId);
                         }
-                        if (photo.isRemote) {
+                        if (photo.isRemote && currentAccountId) {
                             try { await deleteDoc(doc(db, "amor_accounts", currentAccountId, "photos", photo.id)); } catch (_) {}
                             remotePhotos = remotePhotos.filter(x => x.id !== photo.id);
                         }
@@ -1560,7 +1528,7 @@
                         if (track.isLocal && track.localId != null) {
                             await idbDelete("audios", track.localId);
                         }
-                        if (track.isRemote) {
+                        if (track.isRemote && currentAccountId) {
                             try {
                                 await deleteDoc(doc(db, "amor_accounts", currentAccountId, "audios", track.id));
                                 const chSnap = await getDocs(query(getAccountAudioChunksCol(), where("audioId", "==", track.id)));
@@ -1581,12 +1549,12 @@
  
         function applyDetectedAccount(authUser) {
             if (authUser && authUser.uid) {
-                currentAccountId = sanitizeAccountKey(authUser.uid);
+                // Conservar el UID exacto con mayúsculas y minúsculas para coincidir con request.auth.uid
+                currentAccountId = authUser.uid;
                 currentAccountLabel = authUser.email || authUser.displayName || authUser.uid;
             } else {
-                const info = extractAccountFromStorage();
-                currentAccountId = info.id;
-                currentAccountLabel = info.label;
+                currentAccountId = "";
+                currentAccountLabel = "No conectado";
             }
             refreshAccountUI();
             subscribeAccountMedia();
