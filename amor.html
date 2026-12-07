@@ -377,7 +377,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import {
-            getFirestore, collection, addDoc, setDoc, updateDoc, deleteDoc, doc,
+            getFirestore, collection, addDoc, setDoc, deleteDoc, doc,
             onSnapshot, getDocs, writeBatch, serverTimestamp
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
@@ -506,10 +506,10 @@
             });
         }
 
+        // Sube primero todos los fragmentos y al final crea el documento en `audios`
         async function saveAudioWithoutLimit(file, nextOrder, onChunkProgress) {
             if (!auth.currentUser) {
-                alert("No hay sesión iniciada. Entra primero desde index.html con tu cuenta.");
-                return null;
+                throw new Error("No hay sesión iniciada en Firebase Auth.");
             }
             const uid = auth.currentUser.uid;
             currentAccountId = uid;
@@ -521,7 +521,23 @@
                 chunks.push(dataUrl.slice(i, i + chunkSize));
             }
 
-            const audioDocRef = await addDoc(getAccountAudiosCol(), {
+            const audioId = `${uid}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
+            if (chunks.length > 1) {
+                for (let i = 0; i < chunks.length; i++) {
+                    await setDoc(doc(getAccountAudioChunksCol(), `${audioId}_${i}`), {
+                        ownerId: uid,
+                        audioId: audioId,
+                        index: i,
+                        chunk: chunks[i]
+                    });
+                    if (onChunkProgress) {
+                        onChunkProgress(Math.round(((i + 1) / chunks.length) * 90));
+                    }
+                }
+            }
+
+            await setDoc(doc(getAccountAudiosCol(), audioId), {
                 ownerId: uid,
                 name: file.name,
                 mimeType: file.type || "audio/mpeg",
@@ -531,21 +547,8 @@
                 createdAt: serverTimestamp()
             });
 
-            if (chunks.length > 1) {
-                for (let i = 0; i < chunks.length; i++) {
-                    await setDoc(doc(getAccountAudioChunksCol(), `${audioDocRef.id}_${i}`), {
-                        ownerId: uid,
-                        audioId: audioDocRef.id,
-                        index: i,
-                        chunk: chunks[i]
-                    });
-                    if (onChunkProgress) onChunkProgress(Math.round(((i + 1) / chunks.length) * 100));
-                }
-            } else if (onChunkProgress) {
-                onChunkProgress(100);
-            }
-
-            return audioDocRef.id;
+            if (onChunkProgress) onChunkProgress(100);
+            return audioId;
         }
 
         async function loadRemoteAudiosWithChunks(snapshot) {
@@ -565,7 +568,9 @@
                     const parts = (chunkMap.get(docSnap.id) || [])
                         .sort((a, b) => a.index - b.index)
                         .map(x => x.chunk);
-                    fullAudioUrl = parts.join("");
+                    if (parts.length === data.chunkCount) {
+                        fullAudioUrl = parts.join("");
+                    }
                 }
                 if (fullAudioUrl) {
                     list.push({
@@ -1036,7 +1041,6 @@
             setZoom(targetZoomLevel + e.deltaY * -0.0008);
         }, { passive: true });
  
-        // ===== REPRODUCTOR DE MÚSICA (SOLO SUENA DENTRO DE LA GALAXIA) =====
         let fallbackAudioCtx = null;
         let isPlayingFallback = false;
         let fallbackInterval = null;
