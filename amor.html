@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <script>try{if(sessionStorage.getItem('amor_ok')!=='1')location.replace('index.html');}catch(e){location.replace('index.html');}</script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nuestra Galaxia de Recuerdos</title>
+    <!-- Tailwind CSS para diseño limpio y responsivo -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Tipografía elegante y romántica -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos base y ocultar cursor nativo en pantallas táctiles/ratón */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+ 
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(ellipse at center, #1b0a1a 0%, #0d0410 55%, #040106 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: #fff;
+        }
+ 
+        /* Ocultar cursor por defecto en dispositivos con ratón fino */
+        @media (pointer: fine) {
+            body, button, input, a, .cursor-pointer {
+                cursor: none !important;
+            }
+        }
+ 
+        .font-romantic {
+            font-family: 'Cinzel', serif;
+        }
+ 
+        /* Animación de latido para el corazón principal */
+        @keyframes heartbeat {
+            0% { transform: scale(1); filter: drop-shadow(0 0 25px rgba(244, 63, 94, 0.7)); }
+            14% { transform: scale(1.1); filter: drop-shadow(0 0 45px rgba(244, 63, 94, 0.95)); }
+            28% { transform: scale(1); filter: drop-shadow(0 0 25px rgba(244, 63, 94, 0.7)); }
+            42% { transform: scale(1.08); filter: drop-shadow(0 0 40px rgba(236, 72, 153, 0.9)); }
+            70% { transform: scale(1); filter: drop-shadow(0 0 25px rgba(244, 63, 94, 0.7)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 25px rgba(244, 63, 94, 0.7)); }
+        }
+ 
+        .heart-beat {
+            animation: heartbeat 1.8s infinite ease-in-out;
+            transition: transform 0.3s ease;
+        }
+ 
+        .heart-beat:hover {
+            animation-play-state: paused;
+            transform: scale(1.14);
+            filter: drop-shadow(0 0 55px rgba(251, 113, 133, 1));
+        }
+ 
+        /* Cursor personalizado de corazón */
+        #custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 26px;
+            height: 26px;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.08s ease-out;
+            display: none;
+        }
+ 
+        @media (pointer: fine) {
+            #custom-cursor {
+                display: block;
+            }
+        }
+ 
+        /* Contenedor de fotos flotantes en la galaxia */
+        #galaxy-stage {
+            position: fixed;
+            inset: 0;
+            perspective: 1000px;
+            overflow: hidden;
+            z-index: 10;
+            touch-action: none;
+        }
+ 
+        .galaxy-photo-card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            border-radius: 16px;
+            padding: 6px;
+            background: linear-gradient(135deg, rgba(255, 182, 193, 0.45), rgba(244, 63, 94, 0.25), rgba(253, 224, 71, 0.3));
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(244, 63, 94, 0.35);
+            backdrop-filter: blur(4px);
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+            will-change: transform, opacity;
+        }
+ 
+        .galaxy-photo-card:hover {
+            box-shadow: 0 15px 45px rgba(244, 63, 94, 0.75), 0 0 30px rgba(253, 224, 71, 0.5);
+            z-index: 500 !important;
+        }
+ 
+        .galaxy-photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 11px;
+            display: block;
+            pointer-events: none;
+        }
+ 
+        /* Badge de corazón en las esquinas de cada foto */
+        .photo-heart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, #fb7185, #e11d48);
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(225, 29, 72, 0.8);
+            pointer-events: none;
+        }
+ 
+        /* Scrollbar personalizado para el panel admin */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(244, 63, 94, 0.5);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+ 
+    <!-- Canvas de fondo: Estrellas, Nebulosa y Corazones Flotantes + Estela del Cursor -->
+    <canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+ 
+    <!-- Cursor personalizado en forma de corazón -->
+    <div id="custom-cursor">
+        <svg viewBox="0 0 32 32" class="w-full h-full drop-shadow-[0_0_8px_rgba(255,105,180,0.9)]">
+            <defs>
+                <linearGradient id="cursorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff85a1"/>
+                    <stop offset="50%" stop-color="#f43f5e"/>
+                    <stop offset="100%" stop-color="#be123c"/>
+                </linearGradient>
+            </defs>
+            <path fill="url(#cursorGrad)" d="M16 28.5C16 28.5 3 20.2 3 10.8C3 6.5 6.4 3 10.6 3C13.1 3 15.2 4.2 16 6.1C16.8 4.2 18.9 3 21.4 3C25.6 3 29 6.5 29 10.8C29 20.2 16 28.5 16 28.5Z"/>
+        </svg>
+    </div>
+ 
+    <!-- PANTALLA 1: INICIO CON EL CORAZÓN CENTRAL "¿ESTÁS LISTA?" -->
+    <div id="intro-screen" class="fixed inset-0 z-30 flex flex-col items-center justify-center p-6 transition-all duration-1000 ease-in-out">
+        <!-- Resplandor detrás del corazón -->
+        <div class="absolute w-72 h-72 sm:w-96 sm:h-96 bg-rose-600/20 rounded-full blur-3xl pointer-events-none"></div>
+ 
+        <!-- Botón Corazón Gigante -->
+        <button id="start-heart-btn" aria-label="Comenzar experiencia" class="relative group flex items-center justify-center focus:outline-none heart-beat p-4">
+            <svg viewBox="0 0 200 185" class="w-64 h-60 sm:w-80 sm:h-72 md:w-96 md:h-88 overflow-visible">
+                <defs>
+                    <radialGradient id="mainHeartGrad" cx="35%" cy="30%" r="75%">
+                        <stop offset="0%" stop-color="#ff9ebb"/>
+                        <stop offset="35%" stop-color="#fb3b64"/>
+                        <stop offset="75%" stop-color="#d90429"/>
+                        <stop offset="100%" stop-color="#800f2f"/>
+                    </radialGradient>
+                    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="4" result="blur" />
+                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                    </filter>
+                </defs>
+                <!-- Forma de corazón -->
+                <path fill="url(#mainHeartGrad)" stroke="#ffc2d1" stroke-width="2.5"
+                      d="M100 175 C100 175 12 118 12 58 C12 28 35 8 62 8 C80 8 94 18 100 32 C106 18 120 8 138 8 C165 8 188 28 188 58 C188 118 100 175 100 175 Z"/>
+            </svg>
+            <!-- Texto dentro del corazón -->
+            <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-8 pt-2 pointer-events-none">
+                <span class="font-romantic text-xl sm:text-2xl md:text-3xl font-bold tracking-wider text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] leading-tight">
+                    ¿ESTÁS LISTO?
+                </span>
+                <span class="mt-2 text-xs sm:text-sm text-rose-100/90 font-medium tracking-widest uppercase">
+                    Toca el corazón
+                </span>
+            </div>
+        </button>
+ 
+        <p id="intro-status-hint" class="mt-6 text-xs sm:text-sm text-rose-200/60 tracking-wide text-center max-w-xs">
+            Sube el volumen y prepárate para viajar por nuestros recuerdos
+        </p>
+    </div>
+ 
+    <!-- PANTALLA 2: GALAXIA INTERACTIVA DE FOTOS Y CORAZONES -->
+    <div id="galaxy-experience" class="fixed inset-0 z-10 opacity-0 pointer-events-none transition-opacity duration-1000">
+        <!-- Escenario donde flotan las tarjetas de fotos -->
+        <div id="galaxy-stage"></div>
+ 
+        <!-- Mini Reproductor de Música (Arriba a la izquierda) -->
+        <div id="music-player-bar" class="fixed top-4 left-4 z-40 flex items-center gap-3 bg-black/45 hover:bg-black/65 backdrop-blur-md border border-rose-500/30 rounded-full py-2 px-4 shadow-lg transition-all max-w-[85vw] sm:max-w-sm">
+            <button id="music-toggle-btn" class="w-8 h-8 rounded-full bg-gradient-to-tr from-rose-600 to-pink-500 flex items-center justify-center text-white shadow shrink-0 hover:scale-105 transition">
+                <!-- Icono Pausa/Play dinámico -->
+                <svg id="icon-pause" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                <svg id="icon-play" class="w-4 h-4 hidden ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <div class="overflow-hidden flex-1">
+                <p id="track-title" class="text-xs font-semibold text-rose-100 truncate">Melodía de nuestra galaxia</p>
+                <p id="track-subtitle" class="text-[10px] text-rose-300/70 truncate">Reproduciendo...</p>
+            </div>
+            <button id="music-next-btn" title="Siguiente canción" class="p-1.5 text-rose-200 hover:text-white transition shrink-0">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+        </div>
+ 
+        <!-- Botón volver al inicio (Arriba a la derecha discreto) -->
+        <button id="back-intro-btn" title="Volver al corazón inicial" class="fixed top-4 right-4 z-40 bg-black/40 hover:bg-black/65 backdrop-blur-md border border-rose-500/25 rounded-full p-2.5 text-rose-200/80 hover:text-white transition shadow-lg">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </button>
+ 
+        <!-- Ayuda flotante inferior -->
+        <div class="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none text-center w-full px-4">
+            <span class="inline-block bg-black/40 backdrop-blur-sm border border-white/10 rounded-full px-3.5 py-1 text-[10px] sm:text-xs text-rose-100/75">
+                Arrastra libremente • Pellizca o usa la rueda para zoom • Toca una foto
+            </span>
+        </div>
+    </div>
+ 
+    <!-- MINI BOTÓN SECRETO ABAJO A LA DERECHA (KEY: SELEMO) -->
+    <button id="secret-admin-trigger" aria-label="Configuración secreta" title="Acceso privado"
+            class="fixed bottom-3 right-3 z-50 w-9 h-9 rounded-full bg-rose-500/10 hover:bg-rose-500/30 border border-rose-400/20 flex items-center justify-center text-rose-300/40 hover:text-rose-200 transition-all duration-300 backdrop-blur-sm">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z"/>
+        </svg>
+    </button>
+ 
+    <!-- MODAL 1: PETICIÓN DE CLAVE SECRETA (SELEMO) -->
+    <div id="key-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bg-[#180c1c] border border-rose-500/40 rounded-3xl p-6 sm:p-8 w-full max-w-sm shadow-2xl text-center relative">
+            <button id="close-key-modal" class="absolute top-4 right-4 text-rose-300/60 hover:text-white p-1">✕</button>
+            <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-rose-500/20 flex items-center justify-center text-rose-400">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+            <h2 class="font-romantic text-xl font-bold text-white mb-1">Acceso Privado</h2>
+            <p class="text-xs text-rose-200/70 mb-5">Introduce la llave secreta para gestionar las fotos y la música</p>
+            <input id="secret-key-input" type="password" placeholder="Escribe la clave..." autocomplete="off"
+                   class="w-full bg-black/50 border border-rose-500/40 focus:border-rose-400 rounded-xl px-4 py-3 text-center text-white tracking-widest uppercase outline-none mb-2">
+            <p id="key-error-msg" class="text-xs text-rose-400 h-4 mb-3"></p>
+            <button id="verify-key-btn" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 font-semibold text-white shadow-lg transition">
+                Desbloquear
+            </button>
+        </div>
+    </div>
+ 
+    <!-- MODAL 2: PANEL DE IMPORTACIÓN (FOTOS Y MÚSICA) -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+        <div class="bg-[#160a1a] border border-rose-500/40 rounded-3xl p-5 sm:p-7 w-full max-w-xl max-h-[90vh] flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between border-b border-rose-500/20 pb-4 mb-4">
+                <div>
+                    <h2 class="font-romantic text-xl sm:text-2xl font-bold text-rose-100">Creador de la Galaxia</h2>
+                    <p class="text-xs text-rose-300/70">Todo se guarda automáticamente en este navegador</p>
+                </div>
+                <button id="close-admin-modal" class="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-rose-200">✕</button>
+            </div>
+ 
+            <div class="overflow-y-auto space-y-5 pr-1 flex-1">
+                <!-- Sección Fotos -->
+                <div class="bg-black/40 border border-rose-500/25 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-semibold text-sm text-rose-100 flex items-center gap-2">
+                            <span>📸</span> Fotos de la Galaxia (Sin límite)
+                        </span>
+                        <span id="photo-count-badge" class="text-xs bg-rose-500/20 text-rose-300 px-2.5 py-0.5 rounded-full font-medium">
+                            0 fotos
+                        </span>
+                    </div>
+                    <p class="text-xs text-rose-200/60 mb-3">Importa cientos de fotos de golpe; se optimizan automáticamente para que la galaxia vaya fluida.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition shadow">
+                            + Importar Fotos
+                            <input id="photo-file-input" type="file" accept="image/*" multiple class="hidden">
+                        </label>
+                        <button id="clear-photos-btn" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 text-rose-200 text-xs font-medium transition">
+                            Vaciar fotos
+                        </button>
+                    </div>
+                    <!-- Barra de progreso de importación masiva -->
+                    <div id="import-progress-container" class="hidden mt-3">
+                        <div class="flex justify-between text-[11px] text-rose-200 mb-1">
+                            <span id="import-progress-text">Optimizando recuerdos...</span>
+                            <span id="import-progress-percent">0%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+                            <div id="import-progress-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-150" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <!-- Miniaturas de vista previa con opción de borrado individual -->
+                    <div id="admin-photo-preview" class="grid grid-cols-5 sm:grid-cols-6 gap-2 mt-3 max-h-40 overflow-y-auto pr-1"></div>
+                </div>
+ 
+                <!-- Sección Música -->
+                <div class="bg-black/40 border border-rose-500/25 rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="font-semibold text-sm text-rose-100 flex items-center gap-2">
+                            <span>🎵</span> Canciones (Sin límite)
+                        </span>
+                        <span id="audio-count-badge" class="text-xs bg-pink-500/20 text-pink-300 px-2.5 py-0.5 rounded-full font-medium">
+                            0 canciones
+                        </span>
+                    </div>
+                    <p class="text-xs text-rose-200/60 mb-3">Sube todas las canciones que quieras en MP3/WAV/M4A. Sonarán seguidas en bucle.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="flex-1 min-w-[160px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-rose-600 hover:from-purple-500 hover:to-rose-500 text-white text-xs sm:text-sm font-semibold text-center cursor-pointer transition shadow">
+                            + Importar Música
+                            <input id="audio-file-input" type="file" accept="audio/*" multiple class="hidden">
+                        </label>
+                        <button id="clear-audio-btn" class="py-2.5 px-3 rounded-xl bg-white/5 hover:bg-red-500/20 border border-white/10 text-rose-200 text-xs font-medium transition">
+                            Vaciar música
+                        </button>
+                    </div>
+                    <!-- Lista de canciones importadas -->
+                    <ul id="admin-audio-list" class="mt-3 space-y-1.5 text-xs text-rose-100/85 max-h-32 overflow-y-auto pr-1"></ul>
+                </div>
+ 
+                <!-- Botón de prueba rápida -->
+                <div class="bg-rose-500/10 border border-rose-400/20 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+                    <div class="text-xs text-rose-200/80">
+                        ¿Quieres ver cómo queda antes de subir tus fotos?
+                    </div>
+                    <button id="load-demo-btn" class="shrink-0 py-2 px-3.5 rounded-xl bg-rose-500/30 hover:bg-rose-500/50 text-white text-xs font-semibold transition">
+                        Cargar demo
+                    </button>
+                </div>
+            </div>
+ 
+            <div class="pt-4 mt-4 border-t border-rose-500/20 flex justify-end">
+                <button id="save-and-close-admin" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-white text-rose-950 font-bold text-sm hover:bg-rose-100 transition shadow-lg">
+                    Listo y Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- MODAL 3: VISOR DE FOTO AMPLIADA (LIGHTBOX) -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-xl p-4 sm:p-8 transition-opacity duration-300">
+        <!-- Botón cerrar -->
+        <button id="lightbox-close" class="absolute top-4 right-4 sm:top-6 sm:right-6 z-50 w-11 h-11 rounded-full bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center text-lg transition">
+            ✕
+        </button>
+ 
+        <!-- Botón Anterior -->
+        <button id="lightbox-prev" class="absolute left-3 sm:left-8 z-50 w-11 h-11 rounded-full bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center transition">
+            ‹
+        </button>
+ 
+        <!-- Contenedor central de la foto ampliada -->
+        <div class="relative max-w-4xl max-h-[82vh] flex flex-col items-center justify-center">
+            <div class="p-2 sm:p-3 rounded-2xl bg-gradient-to-br from-rose-400/40 via-pink-500/20 to-amber-300/30 shadow-[0_0_60px_rgba(244,63,94,0.45)] border border-rose-300/30">
+                <img id="lightbox-img" src="" alt="Recuerdo ampliado" class="max-h-[72vh] max-w-[85vw] sm:max-w-[75vw] object-contain rounded-xl">
+            </div>
+            <div class="mt-3 flex items-center gap-2 text-rose-200/80 text-xs sm:text-sm">
+                <span class="text-rose-400">♥</span>
+                <span id="lightbox-counter">Recuerdo 1 de 1</span>
+                <span class="text-rose-400">♥</span>
+            </div>
+        </div>
+ 
+        <!-- Botón Siguiente -->
+        <button id="lightbox-next" class="absolute right-3 sm:right-8 z-50 w-11 h-11 rounded-full bg-white/10 hover:bg-rose-600 text-white flex items-center justify-center transition">
+            ›
+        </button>
+    </div>
+ 
+    <!-- Elemento de Audio HTML5 -->
+    <audio id="bg-audio-player" preload="auto"></audio>
+ 
+    <script>
+        /**
+         * ============================================================================
+         * 1. CONFIGURACIÓN Y ESTADO GLOBAL
+         * ============================================================================
+         */
+        const SECRET_KEY = "SELEMO";
+        const DB_NAME = "GalaxiaCorazonesDB";
+        const DB_VERSION = 1;
+ 
+        let db = null;
+        let photosList = []; // Array de { id, url, name }
+        let audioList = [];  // Array de { id, url, name }
+        let currentTrackIndex = 0;
+        let currentLightboxIndex = 0;
+        let isExperienceStarted = false;
+ 
+        // Referencias DOM principales
+        const introScreen = document.getElementById('intro-screen');
+        const galaxyExperience = document.getElementById('galaxy-experience');
+        const galaxyStage = document.getElementById('galaxy-stage');
+        const startHeartBtn = document.getElementById('start-heart-btn');
+        const audioPlayer = document.getElementById('bg-audio-player');
+ 
+        /**
+         * ============================================================================
+         * 2. ALMACENAMIENTO PERSISTENTE CON INDEXEDDB (SOPORTA MUCHAS FOTOS Y MP3)
+         * ============================================================================
+         */
+        function initDatabase() {
+            return new Promise((resolve, reject) => {
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+ 
+                request.onupgradeneeded = (event) => {
+                    const database = event.target.result;
+                    if (!database.objectStoreNames.contains('photos')) {
+                        database.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
+                    }
+                    if (!database.objectStoreNames.contains('audios')) {
+                        database.createObjectStore('audios', { keyPath: 'id', autoIncrement: true });
+                    }
+                };
+ 
+                request.onsuccess = (event) => {
+                    db = event.target.result;
+                    resolve(db);
+                };
+ 
+                request.onerror = (event) => {
+                    console.error("Error abriendo IndexedDB:", event.target.error);
+                    reject(event.target.error);
+                };
+            });
+        }
+ 
+        function saveFileToDB(storeName, fileObj) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const request = store.add(fileObj);
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+ 
+        function getAllFromDB(storeName) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readonly');
+                const store = transaction.objectStore(storeName);
+                const request = store.getAll();
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+ 
+        function clearStoreDB(storeName) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const request = store.clear();
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+ 
+        function deleteItemFromDB(storeName, id) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readwrite');
+                const store = transaction.objectStore(storeName);
+                const request = store.delete(id);
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+ 
+        /**
+         * Genera una miniatura ligera (260px) en formato WebP/JPEG para que la galaxia
+         * fluya a 60 FPS incluso con cientos de fotos, manteniendo el archivo original para el zoom.
+         */
+        function createThumbnailBlob(file, maxDim = 260) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                const tempUrl = URL.createObjectURL(file);
+                img.onload = () => {
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h) {
+                        if (w > maxDim) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+                    } else {
+                        if (h > maxDim) { w = Math.round(w * (maxDim / h)); h = maxDim; }
+                    }
+                    const offCanvas = document.createElement('canvas');
+                    offCanvas.width = w;
+                    offCanvas.height = h;
+                    const offCtx = offCanvas.getContext('2d');
+                    offCtx.drawImage(img, 0, 0, w, h);
+                    URL.revokeObjectURL(tempUrl);
+                    offCanvas.toBlob((blob) => {
+                        resolve(blob || file);
+                    }, 'image/jpeg', 0.8);
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(tempUrl);
+                    resolve(file);
+                };
+                img.src = tempUrl;
+            });
+        }
+ 
+        /**
+         * Carga las fotos y canciones guardadas en el navegador al abrir la página
+         */
+        async function loadSavedMedia() {
+            try {
+                await initDatabase();
+                const savedPhotos = await getAllFromDB('photos');
+                const savedAudios = await getAllFromDB('audios');
+ 
+                // Liberar URLs previas si existían
+                photosList.forEach(p => {
+                    if (p.isBlob) {
+                        URL.revokeObjectURL(p.url);
+                        if (p.thumbUrl && p.thumbUrl !== p.url) URL.revokeObjectURL(p.thumbUrl);
+                    }
+                });
+                audioList.forEach(a => { if (a.isBlob) URL.revokeObjectURL(a.url); });
+ 
+                photosList = savedPhotos.map(item => {
+                    const fullUrl = item.blob ? URL.createObjectURL(item.blob) : item.url;
+                    const thumbUrl = item.thumbBlob ? URL.createObjectURL(item.thumbBlob) : fullUrl;
+                    return {
+                        id: item.id,
+                        name: item.name,
+                        url: fullUrl,
+                        thumbUrl: thumbUrl,
+                        isBlob: !!item.blob
+                    };
+                });
+ 
+                audioList = savedAudios.map(item => ({
+                    id: item.id,
+                    name: item.name,
+                    url: item.blob ? URL.createObjectURL(item.blob) : item.url,
+                    isBlob: !!item.blob
+                }));
+ 
+                // Si no hay fotos aún, cargar automáticamente fotos artísticas de ejemplo para que nunca se vea vacío
+                if (photosList.length === 0) {
+                    loadDemoPhotosOnly();
+                }
+ 
+                updateAdminUI();
+                buildGalaxyCards();
+            } catch (err) {
+                console.error("Error cargando medios:", err);
+                loadDemoPhotosOnly();
+                buildGalaxyCards();
+            }
+        }
+ 
+        /**
+         * Genera tarjetas visuales SVG románticas de ejemplo si aún no se importaron fotos
+         */
+        function loadDemoPhotosOnly() {
+            const demoThemes = [
+                { title: "Momentos Inolvidables", c1: "#ff758f", c2: "#c9184a" },
+                { title: "Siempre Juntos", c1: "#f72585", c2: "#7209b7" },
+                { title: "Nuestra Historia", c1: "#ff9e00", c2: "#ff0054" },
+                { title: "Risas Eternas", c1: "#fb6f92", c2: "#ffb3c6" },
+                { title: "Te Quiero Mucho", c1: "#e0aaff", c2: "#9d4edd" },
+                { title: "Recuerdos Mágicos", c1: "#ff4d6d", c2: "#590d22" },
+                { title: "Cada Día Contigo", c1: "#ff8fa3", c2: "#a4133c" },
+                { title: "Brillando Juntos", c1: "#ffd166", c2: "#ef476f" }
+            ];
+ 
+            photosList = demoThemes.map((item, idx) => {
+                const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+                    <defs>
+                        <linearGradient id="g${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="${item.c1}"/>
+                            <stop offset="100%" stop-color="${item.c2}"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="400" height="400" fill="url(#g${idx})"/>
+                    <path fill="rgba(255,255,255,0.22)" d="M200 310 C200 310 85 235 85 155 C85 115 115 88 150 88 C174 88 192 101 200 120 C208 101 226 88 250 88 C285 88 315 115 315 155 C315 235 200 310 200 310 Z"/>
+                    <text x="200" y="210" font-family="sans-serif" font-size="22" font-weight="bold" fill="white" text-anchor="middle">${item.title}</text>
+                    <text x="200" y="242" font-family="sans-serif" font-size="13" fill="rgba(255,255,255,0.85)" text-anchor="middle">Importa tus fotos en el botón de abajo</text>
+                </svg>`;
+                return {
+                    id: 'demo-' + idx,
+                    name: item.title,
+                    url: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg),
+                    isBlob: false
+                };
+            });
+        }
+ 
+        /**
+         * ============================================================================
+         * 3. FONDO DE GALAXIA, ESTRELLAS, CORAZONES Y ESTELA DEL CURSOR (CANVAS)
+         * ============================================================================
+         */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        const customCursor = document.getElementById('custom-cursor');
+ 
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+ 
+        let resizeTimeout = null;
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if (photosList.length > 0) buildGalaxyCards();
+            }, 180);
+        });
+ 
+        // Estrellas de fondo
+        const stars = Array.from({ length: 160 }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 1.6 + 0.3,
+            alpha: Math.random(),
+            speed: Math.random() * 0.015 + 0.005
+        }));
+ 
+        // Corazones flotantes ambientales de la galaxia
+        const heartColors = ['#ff4d6d', '#ff758f', '#ffb3c1', '#f72585', '#ffd166', '#fb7185'];
+        const ambientHearts = Array.from({ length: 42 }, () => createAmbientHeart());
+ 
+        function createAmbientHeart(randomY = true) {
+            return {
+                x: Math.random() * width,
+                y: randomY ? Math.random() * height : height + 30,
+                size: Math.random() * 14 + 7,
+                speedY: Math.random() * 0.6 + 0.2,
+                speedX: (Math.random() - 0.5) * 0.4,
+                wobble: Math.random() * Math.PI * 2,
+                wobbleSpeed: Math.random() * 0.03 + 0.01,
+                color: heartColors[Math.floor(Math.random() * heartColors.length)],
+                alpha: Math.random() * 0.55 + 0.2
+            };
+        }
+ 
+        // Partículas que suelta el cursor de corazón
+        const cursorParticles = [];
+ 
+        function drawHeartShape(context, x, y, size, color, alpha) {
+            context.save();
+            context.translate(x, y);
+            context.globalAlpha = alpha;
+            context.fillStyle = color;
+            context.shadowBlur = 10;
+            context.shadowColor = color;
+ 
+            const s = size / 16;
+            context.beginPath();
+            context.moveTo(0, 5 * s);
+            context.bezierCurveTo(0, 2 * s, -8 * s, -4 * s, -8 * s, -8 * s);
+            context.bezierCurveTo(-8 * s, -13 * s, -2 * s, -15 * s, 0, -10 * s);
+            context.bezierCurveTo(2 * s, -15 * s, 8 * s, -13 * s, 8 * s, -8 * s);
+            context.bezierCurveTo(8 * s, -4 * s, 0, 2 * s, 0, 5 * s);
+            context.fill();
+            context.restore();
+        }
+ 
+        function animateCanvas() {
+            ctx.clearRect(0, 0, width, height);
+ 
+            // 1. Dibujar estrellas parpadeantes
+            stars.forEach(star => {
+                star.alpha += star.speed;
+                const opacity = 0.3 + Math.abs(Math.sin(star.alpha)) * 0.7;
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 240, 245, ${opacity})`;
+                ctx.fill();
+            });
+ 
+            // 2. Dibujar corazones flotando por la galaxia
+            ambientHearts.forEach((h, idx) => {
+                h.y -= h.speedY;
+                h.wobble += h.wobbleSpeed;
+                h.x += Math.sin(h.wobble) * 0.45 + h.speedX;
+ 
+                if (h.y < -40) {
+                    ambientHearts[idx] = createAmbientHeart(false);
+                }
+                drawHeartShape(ctx, h.x, h.y, h.size, h.color, h.alpha);
+            });
+ 
+            // 3. Dibujar estela de mini corazones del cursor
+            for (let i = cursorParticles.length - 1; i >= 0; i--) {
+                const p = cursorParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.022;
+                p.size *= 0.97;
+ 
+                if (p.alpha <= 0) {
+                    cursorParticles.splice(i, 1);
+                } else {
+                    drawHeartShape(ctx, p.x, p.y, p.size, p.color, p.alpha);
+                }
+            }
+ 
+            requestAnimationFrame(animateCanvas);
+        }
+ 
+        // Seguimiento del cursor y generación de mini corazones
+        let lastParticleTime = 0;
+        window.addEventListener('mousemove', (e) => {
+            customCursor.style.left = e.clientX + 'px';
+            customCursor.style.top = e.clientY + 'px';
+ 
+            const now = Date.now();
+            if (now - lastParticleTime > 35) {
+                lastParticleTime = now;
+                cursorParticles.push({
+                    x: e.clientX,
+                    y: e.clientY,
+                    vx: (Math.random() - 0.5) * 1.4,
+                    vy: -Math.random() * 1.5 - 0.3,
+                    size: Math.random() * 8 + 5,
+                    color: heartColors[Math.floor(Math.random() * heartColors.length)],
+                    alpha: 0.9
+                });
+            }
+        });
+ 
+        window.addEventListener('mousedown', () => {
+            customCursor.style.transform = 'translate(-50%, -50%) scale(0.8)';
+        });
+        window.addEventListener('mouseup', () => {
+            customCursor.style.transform = 'translate(-50%, -50%) scale(1)';
+        });
+ 
+        /**
+         * ============================================================================
+         * 4. GALAXIA 3D SIMULADA DE FOTOS (GIRO LIBRE CON INERCIA, PELLIZCO Y ZOOM)
+         * ============================================================================
+         */
+        let galaxyCards = [];
+        let rotY = 0;
+        let rotX = 0.12;
+        let velY = 0.0022;
+        let velX = 0;
+        let isDraggingGalaxy = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragMovedDistance = 0;
+        let zoomLevel = 1;
+        let targetZoomLevel = 1;
+        let initialPinchDistance = null;
+        let initialPinchZoom = 1;
+ 
+        function setZoom(newZoom) {
+            targetZoomLevel = Math.max(0.25, Math.min(3.2, newZoom));
+        }
+ 
+        function buildGalaxyCards() {
+            galaxyStage.innerHTML = '';
+            galaxyCards = [];
+ 
+            const total = photosList.length;
+            if (total === 0) return;
+ 
+            const isMobile = window.innerWidth < 640;
+            const isTablet = window.innerWidth >= 640 && window.innerWidth < 1024;
+            const minSide = Math.min(width, height);
+ 
+            // Radio adaptativo según dispositivo y cantidad de fotos
+            const deviceFactor = isMobile ? 0.56 : isTablet ? 0.52 : 0.48;
+            const densityBoost = total > 80 ? 1.38 : total > 30 ? 1.18 : 1.0;
+            const radiusBase = minSide * deviceFactor * densityBoost;
+            const layers = total > 80 ? 3 : total > 30 ? 2 : 1;
+ 
+            photosList.forEach((photo, i) => {
+                const card = document.createElement('div');
+                card.className = 'galaxy-photo-card cursor-pointer';
+ 
+                // Tamaño adaptativo según móvil, tablet o PC
+                const baseSize = isMobile
+                    ? (total > 80 ? 54 : total > 25 ? 72 : 98)
+                    : isTablet
+                        ? (total > 80 ? 72 : total > 25 ? 96 : 128)
+                        : (total > 80 ? 84 : total > 25 ? 110 : 148);
+ 
+                card.style.width = baseSize + 'px';
+                card.style.height = baseSize + 'px';
+ 
+                const displaySrc = photo.thumbUrl || photo.url;
+                card.innerHTML = `
+                    <img src="${displaySrc}" alt="${photo.name}" loading="lazy" decoding="async">
+                    <div class="photo-heart-badge">
+                        <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                `;
+ 
+                // Coordenadas 3D distribuidas uniformemente en la galaxia multicapa
+                const layerIdx = i % layers;
+                const layerScale = 0.72 + (layerIdx * 0.28);
+                const phi = Math.acos(1 - 2 * (i + 0.5) / total);
+                const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+ 
+                const r = radiusBase * layerScale * (0.9 + ((i * 7) % 5) * 0.05);
+                const x3d = r * Math.sin(phi) * Math.cos(theta);
+                const y3d = r * Math.cos(phi) * 0.82;
+                const z3d = r * Math.sin(phi) * Math.sin(theta);
+ 
+                // Evento clic para ampliar foto (solo si no estaba arrastrando la galaxia)
+                card.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (dragMovedDistance < 10) {
+                        openLightbox(i);
+                    }
+                });
+ 
+                galaxyStage.appendChild(card);
+                galaxyCards.push({ el: card, x: x3d, y: y3d, z: z3d, index: i });
+            });
+        }
+ 
+        function updateGalaxyLoop() {
+            // Giroscopio libre con inercia: conserva la dirección y fluidez al soltar
+            if (!isDraggingGalaxy) {
+                rotY += velY;
+                rotX += velX;
+ 
+                // Fricción suave que desacelera el impulso hasta dejar un giro ambiental continuo
+                velX *= 0.94;
+                const baseDrift = velY >= 0 ? 0.0016 : -0.0016;
+                velY = velY * 0.95 + baseDrift * 0.05;
+            }
+ 
+            // Suavizado del nivel de zoom
+            zoomLevel += (targetZoomLevel - zoomLevel) * 0.12;
+ 
+            const cosY = Math.cos(rotY);
+            const sinY = Math.sin(rotY);
+            const cosX = Math.cos(rotX);
+            const sinX = Math.sin(rotX);
+ 
+            const fov = 750 * zoomLevel;
+ 
+            galaxyCards.forEach(item => {
+                // Rotación libre alrededor del eje Y
+                let x1 = item.x * cosY - item.z * sinY;
+                let z1 = item.z * cosY + item.x * sinY;
+ 
+                // Rotación libre alrededor del eje X (360° sin bloqueo)
+                let y2 = item.y * cosX - z1 * sinX;
+                let z2 = z1 * cosX + item.y * sinX;
+ 
+                // Proyección perspectiva permitiendo alejar (desampliar) y acercar libremente
+                const depth = Math.max(80, fov + z2 + 340);
+                const scale = Math.max(0.14, Math.min(2.6, fov / depth));
+                const screenX = x1 * scale;
+                const screenY = y2 * scale;
+ 
+                const zIndex = Math.round(scale * 200);
+                const opacity = Math.min(1, Math.max(0.28, (scale - 0.12) * 1.4));
+ 
+                item.el.style.transform = `translate3d(calc(-50% + ${screenX}px), calc(-50% + ${screenY}px), 0) scale(${scale})`;
+                item.el.style.zIndex = zIndex;
+                item.el.style.opacity = opacity;
+            });
+ 
+            requestAnimationFrame(updateGalaxyLoop);
+        }
+ 
+        // Interacción de arrastre libre con ratón (sin tracción forzada)
+        galaxyStage.addEventListener('mousedown', (e) => {
+            isDraggingGalaxy = true;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            dragMovedDistance = 0;
+            velX = 0;
+            velY = 0;
+        });
+ 
+        window.addEventListener('mousemove', (e) => {
+            if (!isDraggingGalaxy) return;
+            const dx = e.clientX - dragStartX;
+            const dy = e.clientY - dragStartY;
+            dragMovedDistance += Math.hypot(dx, dy);
+ 
+            const deltaRotY = dx * 0.0052;
+            const deltaRotX = dy * 0.0052;
+ 
+            rotY += deltaRotY;
+            rotX += deltaRotX;
+ 
+            // Guardamos la velocidad del gesto para que fluya con inercia al soltar
+            velY = deltaRotY * 0.65;
+            velX = deltaRotX * 0.65;
+ 
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+        });
+ 
+        window.addEventListener('mouseup', () => {
+            isDraggingGalaxy = false;
+        });
+ 
+        // Soporte táctil para móviles/tablets: 1 dedo gira libremente, 2 dedos hacen zoom (pellizco)
+        galaxyStage.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                isDraggingGalaxy = true;
+                initialPinchDistance = null;
+                dragStartX = e.touches[0].clientX;
+                dragStartY = e.touches[0].clientY;
+                dragMovedDistance = 0;
+                velX = 0;
+                velY = 0;
+            } else if (e.touches.length === 2) {
+                isDraggingGalaxy = false;
+                dragMovedDistance = 100; // Evita abrir fotos al pellizcar
+                initialPinchDistance = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                initialPinchZoom = targetZoomLevel;
+            }
+        }, { passive: true });
+ 
+        galaxyStage.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 1 && isDraggingGalaxy) {
+                const dx = e.touches[0].clientX - dragStartX;
+                const dy = e.touches[0].clientY - dragStartY;
+                dragMovedDistance += Math.hypot(dx, dy);
+ 
+                const deltaRotY = dx * 0.0062;
+                const deltaRotX = dy * 0.0062;
+ 
+                rotY += deltaRotY;
+                rotX += deltaRotX;
+ 
+                velY = deltaRotY * 0.65;
+                velX = deltaRotX * 0.65;
+ 
+                dragStartX = e.touches[0].clientX;
+                dragStartY = e.touches[0].clientY;
+            } else if (e.touches.length === 2 && initialPinchDistance) {
+                const currentDistance = Math.hypot(
+                    e.touches[0].clientX - e.touches[1].clientX,
+                    e.touches[0].clientY - e.touches[1].clientY
+                );
+                const pinchRatio = currentDistance / initialPinchDistance;
+                setZoom(initialPinchZoom * pinchRatio);
+            }
+        }, { passive: true });
+ 
+        galaxyStage.addEventListener('touchend', (e) => {
+            if (e.touches.length === 0) {
+                isDraggingGalaxy = false;
+                initialPinchDistance = null;
+            }
+        });
+ 
+        // Zoom suave con la rueda del ratón / trackpad (ampliar y desampliar)
+        window.addEventListener('wheel', (e) => {
+            if (!isExperienceStarted) return;
+            if (!adminModal.classList.contains('hidden') || !lightboxModal.classList.contains('hidden')) return;
+            setZoom(targetZoomLevel + e.deltaY * -0.0008);
+        }, { passive: true });
+ 
+        /**
+         * ============================================================================
+         * 5. REPRODUCTOR DE MÚSICA MULTI-PISTA + SINTETIZADOR AMBIENTAL DE RESPALDO
+         * ============================================================================
+         */
+        let fallbackAudioCtx = null;
+        let isPlayingFallback = false;
+        let fallbackInterval = null;
+ 
+        function startMusicPlayback() {
+            if (audioList.length > 0) {
+                stopFallbackAmbient();
+                playTrack(currentTrackIndex);
+            } else {
+                // Si aún no se importó música, suena una melodía suave generada por Web Audio API
+                startFallbackAmbient();
+            }
+        }
+ 
+        function playTrack(index) {
+            if (audioList.length === 0) return;
+            currentTrackIndex = (index + audioList.length) % audioList.length;
+            const track = audioList[currentTrackIndex];
+ 
+            audioPlayer.src = track.url;
+            document.getElementById('track-title').textContent = track.name.replace(/\.[^/.]+$/, "");
+            document.getElementById('track-subtitle').textContent = `Canción ${currentTrackIndex + 1} de ${audioList.length}`;
+ 
+            audioPlayer.play().then(() => {
+                updatePlayPauseIcons(true);
+            }).catch(err => {
+                console.warn("Autoplay bloqueado hasta interacción:", err);
+                updatePlayPauseIcons(false);
+            });
+        }
+ 
+        // Pasar automáticamente a la siguiente canción al terminar
+        audioPlayer.addEventListener('ended', () => {
+            playTrack(currentTrackIndex + 1);
+        });
+ 
+        function updatePlayPauseIcons(isPlaying) {
+            const iconPause = document.getElementById('icon-pause');
+            const iconPlay = document.getElementById('icon-play');
+            if (isPlaying) {
+                iconPause.classList.remove('hidden');
+                iconPlay.classList.add('hidden');
+            } else {
+                iconPause.classList.add('hidden');
+                iconPlay.classList.remove('hidden');
+            }
+        }
+ 
+        // Melodía ambiental suave por si el usuario prueba sin haber importado MP3 aún
+        function startFallbackAmbient() {
+            if (isPlayingFallback) return;
+            try {
+                fallbackAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                isPlayingFallback = true;
+                document.getElementById('track-title').textContent = "Melodía Estelar (Modo Demo)";
+                document.getElementById('track-subtitle').textContent = "Importa tus canciones en el botón secreto";
+                updatePlayPauseIcons(true);
+ 
+                const notes = [261.63, 329.63, 392.00, 493.88, 523.25, 392.00, 329.63, 293.66];
+                let step = 0;
+ 
+                const playNote = () => {
+                    if (!isPlayingFallback || !fallbackAudioCtx) return;
+                    const osc = fallbackAudioCtx.createOscillator();
+                    const gain = fallbackAudioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(notes[step % notes.length], fallbackAudioCtx.currentTime);
+ 
+                    gain.gain.setValueAtTime(0.001, fallbackAudioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.05, fallbackAudioCtx.currentTime + 0.4);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, fallbackAudioCtx.currentTime + 2.2);
+ 
+                    osc.connect(gain);
+                    gain.connect(fallbackAudioCtx.destination);
+                    osc.start();
+                    osc.stop(fallbackAudioCtx.currentTime + 2.3);
+                    step++;
+                };
+ 
+                playNote();
+                fallbackInterval = setInterval(playNote, 1800);
+            } catch (e) {
+                console.log("AudioContext no disponible");
+            }
+        }
+ 
+        function stopFallbackAmbient() {
+            isPlayingFallback = false;
+            if (fallbackInterval) clearInterval(fallbackInterval);
+            if (fallbackAudioCtx) {
+                fallbackAudioCtx.close().catch(() => {});
+                fallbackAudioCtx = null;
+            }
+        }
+ 
+        document.getElementById('music-toggle-btn').addEventListener('click', () => {
+            if (audioList.length > 0) {
+                if (audioPlayer.paused) {
+                    audioPlayer.play();
+                    updatePlayPauseIcons(true);
+                } else {
+                    audioPlayer.pause();
+                    updatePlayPauseIcons(false);
+                }
+            } else {
+                if (isPlayingFallback) {
+                    stopFallbackAmbient();
+                    updatePlayPauseIcons(false);
+                } else {
+                    startFallbackAmbient();
+                }
+            }
+        });
+ 
+        document.getElementById('music-next-btn').addEventListener('click', () => {
+            if (audioList.length > 0) {
+                playTrack(currentTrackIndex + 1);
+            }
+        });
+ 
+        /**
+         * ============================================================================
+         * 6. TRANSICIÓN INICIO -> GALAXIA
+         * ============================================================================
+         */
+        startHeartBtn.addEventListener('click', () => {
+            isExperienceStarted = true;
+ 
+            // Desvanecer pantalla inicial con zoom suave
+            introScreen.style.opacity = '0';
+            introScreen.style.transform = 'scale(1.15)';
+            introScreen.style.pointerEvents = 'none';
+ 
+            // Mostrar galaxia
+            galaxyExperience.classList.remove('pointer-events-none');
+            galaxyExperience.style.opacity = '1';
+ 
+            // Iniciar música
+            startMusicPlayback();
+        });
+ 
+        document.getElementById('back-intro-btn').addEventListener('click', () => {
+            isExperienceStarted = false;
+            galaxyExperience.style.opacity = '0';
+            galaxyExperience.classList.add('pointer-events-none');
+ 
+            introScreen.style.opacity = '1';
+            introScreen.style.transform = 'scale(1)';
+            introScreen.style.pointerEvents = 'auto';
+        });
+ 
+        /**
+         * ============================================================================
+         * 7. VISOR DE FOTO AMPLIADA (LIGHTBOX)
+         * ============================================================================
+         */
+        const lightboxModal = document.getElementById('lightbox-modal');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCounter = document.getElementById('lightbox-counter');
+ 
+        function openLightbox(index) {
+            if (photosList.length === 0) return;
+            currentLightboxIndex = (index + photosList.length) % photosList.length;
+            const photo = photosList[currentLightboxIndex];
+ 
+            lightboxImg.src = photo.url;
+            lightboxCounter.textContent = `Recuerdo ${currentLightboxIndex + 1} de ${photosList.length}`;
+            lightboxModal.classList.remove('hidden');
+            lightboxModal.classList.add('flex');
+        }
+ 
+        function closeLightbox() {
+            lightboxModal.classList.add('hidden');
+            lightboxModal.classList.remove('flex');
+        }
+ 
+        document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+        document.getElementById('lightbox-prev').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openLightbox(currentLightboxIndex - 1);
+        });
+        document.getElementById('lightbox-next').addEventListener('click', (e) => {
+            e.stopPropagation();
+            openLightbox(currentLightboxIndex + 1);
+        });
+        lightboxModal.addEventListener('click', (e) => {
+            if (e.target === lightboxModal) closeLightbox();
+        });
+ 
+        // Navegación con teclado en el visor
+        window.addEventListener('keydown', (e) => {
+            if (!lightboxModal.classList.contains('hidden')) {
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowLeft') openLightbox(currentLightboxIndex - 1);
+                if (e.key === 'ArrowRight') openLightbox(currentLightboxIndex + 1);
+            }
+        });
+ 
+        /**
+         * ============================================================================
+         * 8. ACCESO SECRETO ("SELEMO") Y GESTIÓN DE IMPORTACIÓN DE ARCHIVOS
+         * ============================================================================
+         */
+        const keyModal = document.getElementById('key-modal');
+        const adminModal = document.getElementById('admin-modal');
+        const secretKeyInput = document.getElementById('secret-key-input');
+        const keyErrorMsg = document.getElementById('key-error-msg');
+ 
+        document.getElementById('secret-admin-trigger').addEventListener('click', () => {
+            secretKeyInput.value = '';
+            keyErrorMsg.textContent = '';
+            keyModal.classList.remove('hidden');
+            keyModal.classList.add('flex');
+            setTimeout(() => secretKeyInput.focus(), 100);
+        });
+ 
+        document.getElementById('close-key-modal').addEventListener('click', () => {
+            keyModal.classList.add('hidden');
+            keyModal.classList.remove('flex');
+        });
+ 
+        function checkSecretKey() {
+            const entered = secretKeyInput.value.trim().toUpperCase();
+            if (entered === SECRET_KEY) {
+                keyModal.classList.add('hidden');
+                keyModal.classList.remove('flex');
+                adminModal.classList.remove('hidden');
+                adminModal.classList.add('flex');
+                updateAdminUI();
+            } else {
+                keyErrorMsg.textContent = "Clave incorrecta. Inténtalo de nuevo.";
+            }
+        }
+ 
+        document.getElementById('verify-key-btn').addEventListener('click', checkSecretKey);
+        secretKeyInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') checkSecretKey();
+        });
+ 
+        function closeAdminModal() {
+            adminModal.classList.add('hidden');
+            adminModal.classList.remove('flex');
+        }
+ 
+        document.getElementById('close-admin-modal').addEventListener('click', closeAdminModal);
+        document.getElementById('save-and-close-admin').addEventListener('click', closeAdminModal);
+ 
+        // Importar múltiples fotos sin límite con optimización progresiva
+        document.getElementById('photo-file-input').addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files);
+            if (!files.length) return;
+ 
+            const progressContainer = document.getElementById('import-progress-container');
+            const progressBar = document.getElementById('import-progress-bar');
+            const progressText = document.getElementById('import-progress-text');
+            const progressPercent = document.getElementById('import-progress-percent');
+ 
+            progressContainer.classList.remove('hidden');
+ 
+            for (let idx = 0; idx < files.length; idx++) {
+                const file = files[idx];
+                const pct = Math.round(((idx + 1) / files.length) * 100);
+                progressText.textContent = `Procesando foto ${idx + 1} de ${files.length}...`;
+                progressPercent.textContent = `${pct}%`;
+                progressBar.style.width = `${pct}%`;
+ 
+                const thumbBlob = await createThumbnailBlob(file, 260);
+                await saveFileToDB('photos', {
+                    name: file.name,
+                    blob: file,
+                    thumbBlob: thumbBlob
+                });
+            }
+ 
+            e.target.value = '';
+            setTimeout(() => {
+                progressContainer.classList.add('hidden');
+                progressBar.style.width = '0%';
+            }, 600);
+ 
+            await loadSavedMedia();
+        });
+ 
+        // Importar múltiples archivos de música sin límite
+        document.getElementById('audio-file-input').addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files);
+            if (!files.length) return;
+ 
+            for (const file of files) {
+                await saveFileToDB('audios', {
+                    name: file.name,
+                    blob: file
+                });
+            }
+            e.target.value = '';
+            await loadSavedMedia();
+ 
+            // Si la experiencia ya había empezado, arrancar la nueva lista de canciones
+            if (isExperienceStarted) {
+                startMusicPlayback();
+            }
+        });
+ 
+        // Vaciar fotos
+        document.getElementById('clear-photos-btn').addEventListener('click', async () => {
+            await clearStoreDB('photos');
+            await loadSavedMedia();
+        });
+ 
+        // Vaciar música
+        document.getElementById('clear-audio-btn').addEventListener('click', async () => {
+            await clearStoreDB('audios');
+            audioPlayer.pause();
+            audioPlayer.src = '';
+            await loadSavedMedia();
+        });
+ 
+        // Cargar demo
+        document.getElementById('load-demo-btn').addEventListener('click', async () => {
+            await clearStoreDB('photos');
+            loadDemoPhotosOnly();
+            updateAdminUI();
+            buildGalaxyCards();
+        });
+ 
+        function updateAdminUI() {
+            const realPhotos = photosList.filter(p => p.isBlob);
+            document.getElementById('photo-count-badge').textContent =
+                realPhotos.length > 0 ? `${realPhotos.length} fotos cargadas` : `${photosList.length} de ejemplo`;
+ 
+            document.getElementById('audio-count-badge').textContent = `${audioList.length} canciones`;
+ 
+            // Renderizar TODAS las miniaturas en el modal sin límite, con botón para borrar cada una
+            const previewContainer = document.getElementById('admin-photo-preview');
+            previewContainer.innerHTML = '';
+            photosList.forEach(photo => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'relative group aspect-square';
+ 
+                const img = document.createElement('img');
+                img.src = photo.thumbUrl || photo.url;
+                img.loading = 'lazy';
+                img.className = 'w-full h-full object-cover rounded-lg border border-rose-500/30';
+                wrapper.appendChild(img);
+ 
+                if (photo.isBlob) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.title = 'Eliminar foto';
+                    delBtn.textContent = '✕';
+                    delBtn.className = 'absolute top-1 right-1 w-5 h-5 rounded-full bg-black/75 hover:bg-rose-600 text-white text-[10px] flex items-center justify-center opacity-0 group-hover:opacity-100 transition';
+                    delBtn.onclick = async () => {
+                        await deleteItemFromDB('photos', photo.id);
+                        await loadSavedMedia();
+                    };
+                    wrapper.appendChild(delBtn);
+                }
+ 
+                previewContainer.appendChild(wrapper);
+            });
+ 
+            // Renderizar lista completa de canciones con opción de eliminar individualmente
+            const audioListEl = document.getElementById('admin-audio-list');
+            audioListEl.innerHTML = '';
+            if (audioList.length === 0) {
+                audioListEl.innerHTML = '<li class="text-rose-300/50 italic">No hay canciones importadas aún.</li>';
+            } else {
+                audioList.forEach((track, idx) => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-center justify-between gap-2 bg-white/5 px-3 py-1.5 rounded-lg';
+ 
+                    const titleSpan = document.createElement('span');
+                    titleSpan.className = 'truncate';
+                    titleSpan.textContent = `♪ ${idx + 1}. ${track.name}`;
+                    li.appendChild(titleSpan);
+ 
+                    const delTrackBtn = document.createElement('button');
+                    delTrackBtn.type = 'button';
+                    delTrackBtn.title = 'Eliminar canción';
+                    delTrackBtn.textContent = '✕';
+                    delTrackBtn.className = 'text-rose-300/60 hover:text-rose-400 text-xs px-1 shrink-0';
+                    delTrackBtn.onclick = async () => {
+                        await deleteItemFromDB('audios', track.id);
+                        await loadSavedMedia();
+                    };
+                    li.appendChild(delTrackBtn);
+ 
+                    audioListEl.appendChild(li);
+                });
+            }
+        }
+ 
+        /**
+         * ============================================================================
+         * 9. INICIALIZACIÓN AL CARGAR LA VENTANA
+         * ============================================================================
+         */
+        window.onload = async function () {
+            animateCanvas();
+            updateGalaxyLoop();
+            await loadSavedMedia();
+        };
+    </script>
+</body>
+</html>
+ 
