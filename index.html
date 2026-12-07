@@ -117,6 +117,9 @@
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       if (input.value === 'amor2026') {
+        try {
+          sessionStorage.setItem('amor_ok', '1');
+        } catch (errStorage) {}
         window.location.href = targetUrl;
       } else {
         err.textContent = 'Clave incorrecta. Inténtalo de nuevo.';
